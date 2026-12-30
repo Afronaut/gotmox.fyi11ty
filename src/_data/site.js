@@ -38,7 +38,7 @@ export default {
   sidebar: true, // whether the optional <aside> (recent posts, rel=me links) renders
 
   // Number of posts to show on the homepage
-  homepagePostsLimit: 5,
+  homepagePostsLimit: 20,
 
   // Source repo. Used by the hero's "Learn more" link, the colophon, and
   // the footer's "Source" link. Point this at your own fork once you have
@@ -73,18 +73,18 @@ export default {
     // Old Style body / Humanist headers. A system font stack so there's
     // zero font loading and zero layout shift. See README.md "Fonts" for
     // how to swap in a Google/Bunny Fonts stack instead.
-    body: "serif",
-    heading: "serif",
-    monospace: "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+     body: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', serif",
+  heading: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', serif",
+  monospace: "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace"
   },
 
   theme: {
     // Color palette and design tokens. Edit these to customize your site's
     // appearance. All CSS variables in 01-variables.css.njk reference these values.
     light: {
-      bg: "#000000",
+      bg: "#black",
       bgSecondary: "#202020",
-      font: "#ffffff",
+      font: "white",
       primary: "#3563e9",
       lightGrey: "#7f7f7f",
       grey: "#a1a1aa",
@@ -95,8 +95,8 @@ export default {
       linkHover: "#1d4ed8"
     },
     dark: {
-      bg: "#000000",
-      bgSecondary: "#202020",
+      bg: "#black",
+      bgSecondary: "#white",
       font: "#ffffff",
       primary: "#6d8cf0",
       lightGrey: "#7f7f7f",

@@ -4,9 +4,6 @@ date: 2026-06-20
 description: "A walkthrough of implementing webmentions on a static site, from setup to display, including webmention.io integration, Eleventy filters, and CSS styling."
 postType: article
 tags: ["indieweb", "webmentions", "eleventy", "microformats"]
-featured_image: /assets/images/posts/webmentions-setup.jpg
-featured_image_alt: "Hand-colored 19th-century political cartoon (labeled 'N° 1') satirizing the Catholic Emancipation debate in Ireland/Britain. A crowded room of men in formal coats and a few barristers in robes sit and stand around tables, gesturing animatedly. Eleven numbered speech balloons rise above the group, debating a 'cat let out of the bag' metaphor for a doctor's (likely a Catholic Board spokesman's) admission about an oath against subverting the Protestant Church, with characters worrying that 'Orangemen' will seize on the remark and invoking memories of 1798. In the upper right corner stands a harp topped with a cross beside a 'Senatorial Catholic Board' placard. At far right, a well-dressed man sits in a red armchair holding a scroll labeled with a list of penal laws against Protestants. At far left, on an elevated wooden platform, two onlookers labeled 'Orange Boven' watch the scene and comment from above."
-featured_image_caption: "Thomas Dromgoole speaking at a meeting of the Catholic Board in Dublin; represented as Doctor Drum 'letting the cat out of the bag'. Coloured etching, 1813. | [Wellcome Collection](https://wellcomecollection.org/works/dhdwjkae/images?id=jgennxqh) (edited by the Author)"
 ---
 
 This guide walks through implementing webmentions on a static site, from setup to display. Webmentions enable notifications across websites and are a W3C Recommendation. If somebody links to your content from their own site, their server can send a webmention to your endpoint, allowing you to receive and display likes, reposts, replies, and mentions.

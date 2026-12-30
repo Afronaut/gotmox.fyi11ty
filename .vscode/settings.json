@@ -1,0 +1,12 @@
+{
+    "nifty.format-on-save.exclude": [
+        "**/*.min.*",
+        "**/dist/**",
+        "**/build/**",
+        "**/vendor/**",
+        "**/node_modules/**",
+        "**/*.lock",
+        "**/package-lock.json",
+        "src/assets/images/posts/computer-lab.jpg"
+    ]
+}

@@ -26,9 +26,6 @@ layout: null
       <link>{{ site.url }}{{ post.url }}</link>
       <guid isPermaLink="true">{{ site.url }}{{ post.url }}</guid>
       <pubDate>{{ post.date | dateToRfc822("UTC") }}</pubDate>
-      {% for tag in post.data.tags | filterTagList %}
-      <category>{{ tag }}</category>
-      {% endfor %}
     </item>
     {% endfor %}
   </channel>

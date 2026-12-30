@@ -14,14 +14,8 @@ layout: base.njk
     <h1 class="p-name post-title">{{ title }}</h1>
     <div class="post-meta">
       <time class="dt-published" datetime="{{ date | isoDate }}">{{ date | readableDate }}</time>
-      {% if postType %}
-        <span class="separator">·</span>
-        <span class="post-type">{{ postType | capitalize }} by {{ site.author.name }}</span>
-      {% endif %}
       <span class="separator">·</span>
       <span class="post-stats">{{ content | readingTime }}</span>
-      <span class="separator">·</span>
-      <span class="post-stats">{{ content | wordCount }} words</span>
     </div>
   </header>
   <div class="e-content">
