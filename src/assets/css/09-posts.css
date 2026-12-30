@@ -38,42 +38,9 @@ h4:hover .header-anchor,
   text-decoration: underline;
 }
 
-/* postType is stored lowercase ("article", "note") since it also doubles
-   as a CSS class hook on the <article> element. Capitalized here for
-   display only. */
-.post-type {
-  text-transform: capitalize;
-}
-
-.post-tags {
-  margin-top: 1.5rem;
-}
-
-/* Tags as simple links with minimal styling */
-.tag {
-  display: inline-block;
-  color: var(--font-color);
-  padding: 0.1rem 0.2rem;
-  margin: 0 0.15rem 0.15rem 0;
-  font-size: 0.85rem;
-  text-decoration: none;
-  /* chota also defines a `.tag` utility class (uppercase, low-contrast
-     grey). Since we reuse the class name, override both explicitly
-     not relying on load order. */
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.tag:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-
 /* --- Homepage post list (h-feed of h-entry previews) --- */
 .h-feed .h-entry {
-  border-top: 1px solid var(--color-lightGrey);
-  padding-top: 1.25rem;
-  margin-top: 1.25rem;
+
 }
 
 .h-feed .h-entry:first-of-type {

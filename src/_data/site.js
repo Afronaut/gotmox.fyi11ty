@@ -7,7 +7,7 @@
 export default {
   title: "You Got Moxie",
   description: "You Got Moxie is an advice website where I decide what you should do.",
-  url: process.env.SITE_URL || process.env.URL || "https://example.com", // no trailing slash
+  url: process.env.SITE_URL || process.env.URL || "https://gotmox.fyi", // no trailing slash
   language: "en",
 
   // IndieWeb author h-card. Used in the footer, /about, and post bylines.
@@ -16,7 +16,7 @@ export default {
     // Replace all of these demo identity details with your own.
     name: "Moxie",
     url: "https://gotmox.fyi",
-    photo: "/assets/images/author.jpg",
+    photo: "https://moxie.sproutling.site/ygmlogo.jpg",
     email: "moxie@gotmox.fyi",
     bio: "how do you blog with boxing gloves on",
     // rel="me" links. Used to verify your identity across sites (e.g. for
@@ -73,8 +73,8 @@ export default {
     // Old Style body / Humanist headers. A system font stack so there's
     // zero font loading and zero layout shift. See README.md "Fonts" for
     // how to swap in a Google/Bunny Fonts stack instead.
-     body: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', serif",
-  heading: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', serif",
+     body: "serif",
+  heading: "serif",
   monospace: "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace"
   },
 
@@ -82,30 +82,30 @@ export default {
     // Color palette and design tokens. Edit these to customize your site's
     // appearance. All CSS variables in 01-variables.css.njk reference these values.
     light: {
-      bg: "#black",
+      bg: "black",
       bgSecondary: "#202020",
       font: "white",
-      primary: "#3563e9",
+      primary: "#0000EE",
       lightGrey: "#7f7f7f",
       grey: "#a1a1aa",
-      darkGrey: "#52525b",
+      darkGrey: "#white",
       error: "#dc2626",
       success: "#16a34a",
-      linkVisited: "#7c5cbf",
-      linkHover: "#1d4ed8"
+      linkVisited: "#551a8b",
+      linkHover: "#0000EE"
     },
     dark: {
-      bg: "#black",
-      bgSecondary: "#white",
+      bg: "black",
+      bgSecondary: "202020",
       font: "#ffffff",
-      primary: "#6d8cf0",
+      primary: "#0000EE",
       lightGrey: "#7f7f7f",
-      grey: "#52525b",
-      darkGrey: "#a1a1aa",
+      grey: "#a1a1aa",
+      darkGrey: "white",
       error: "#f87171",
       success: "#4ade80",
-      linkVisited: "#a68df0",
-      linkHover: "#93b4ff"
+      linkVisited: "#551a8b",
+      linkHover: "#0000EE"
     }
   },
 

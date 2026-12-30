@@ -7,7 +7,7 @@ body {
   font-family: var(--font-family-serif);
 }
 
-h1 {
+/* h1 {
   font-size: 2.25rem;
   line-height: 1.2;
   margin: 0 0 1rem;
@@ -34,7 +34,7 @@ h6 {
 }
 
 /* The first heading in a header/article shouldn't inherit that extra
-   top margin. It's already the first thing on the page. */
+   top margin. It's already the first thing on the page. /
 article>header :first-child,
 .hero :first-child {
   margin-top: 0;
@@ -57,7 +57,7 @@ p {
   word-wrap: break-word;
 }
 
-/* Blockquotes */
+/* Blockquotes /
 blockquote {
   margin: 1.5rem 0;
   padding: 0 1rem;
@@ -69,7 +69,7 @@ blockquote p {
   margin: 0;
 }
 
-/* Code blocks and inline code - uses monospace font from site.js */
+/* Code blocks and inline code - uses monospace font from site.js /
 code,
 pre,
 kbd,
@@ -102,7 +102,7 @@ kbd {
   font-size: 0.9em;
 }
 
-/* Tables */
+/* Tables /
 table {
   border-collapse: collapse;
   width: 100%;
@@ -141,4 +141,4 @@ tr:nth-child(even) {
   tr:nth-child(even) {
     background: var(--bg-secondary-color);
   }
-}
+} */
