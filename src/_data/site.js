@@ -5,22 +5,26 @@
 // etc. Change your site's identity by editing this file, not the templates.
 
 export default {
-  title: "Your Site Name",
-  description: "One sentence about what this is.",
-  url: "https://example.com", // no trailing slash
+  title: "You Got Moxie",
+  description: "You Got Moxie is an advice website where I decide what you should do.",
+  url: process.env.SITE_URL || process.env.URL || "https://example.com", // no trailing slash
   language: "en",
 
   // IndieWeb author h-card. Used in the footer, /about, and post bylines.
   // See https://indieweb.org/h-card
   author: {
-    name: "Your Name",
-    url: "https://example.com",
+    // Replace all of these demo identity details with your own.
+    name: "Moxie",
+    url: "https://gotmox.fyi",
     photo: "/assets/images/author.jpg",
-    email: "you@example.com",
-    bio: "A short bio about you, shown on /about and in the post author card.",
+    email: "moxie@gotmox.fyi",
+    bio: "how do you blog with boxing gloves on",
     // rel="me" links. Used to verify your identity across sites (e.g. for
     // IndieAuth) and rendered in <head> and the footer h-card.
-    relMe: ["https://mastodon.social/@you", "https://github.com/you"]
+    relMe: [
+      "mailto:moxie@gotmox.fyi",
+      "https://github.com/youruser"
+    ]
   },
 
   seo: {
@@ -46,22 +50,15 @@ export default {
   // visitor. Edit or disable it once your own site's copy replaces it.
   // Dismissing it is remembered in localStorage (progressive enhancement:
   // with JS off, it always shows, and there's no dismiss button).
-  hero: {
-    enabled: true,
-    title: "Welcome to the IndieWeb 11ty Starter",
-    body: "This is a minimal Eleventy starter for getting into the IndieWeb: microformats, webmentions, RSS, and build-time search, with no client-side JavaScript. Replace this hero and the rest of src/_data/site.js with your own once you're ready.",
-    features: "IndieWeb microformats (h-card/h-entry) · sending &amp; receiving webmentions · RSS + JSON feeds · build-time search via Pagefind · CSS-only dark mode · no client-side JavaScript.",
-    ctaText: "Read the README",
-    ctaUrl: "https://github.com/brennanbrown/11ty-Indie-Web-Blog-Starter#readme"
-  },
 
   webmention: {
     enabled: true,
-    // Works identically against webmention.io or a self-hosted mirror
-    // (e.g. webmention.folk.zone). Swap these two URLs, the API
-    // shape matches either way.
-    endpoint: "https://webmention.io/example.com/webmention",
-    fetchApiBase: "https://webmention.io/api/mentions.jf2",
+    // Works identically with webmention.io or a self-hosted mirror
+    // (e.g. webmention.folk.zone). Set these values here or with
+    // environment variables.
+    endpoint: process.env.WEBMENTION_ENDPOINT || "https://webmention.io/example.com/webmention",
+    fetchApiBase: process.env.WEBMENTION_API_BASE || "https://webmention.io/api/mentions.jf2",
+    domain: process.env.WEBMENTION_DOMAIN || "",
     // Never hardcode this. Set WEBMENTION_IO_TOKEN in your environment
     // (locally in `.env`, in Netlify's dashboard for production).
     token: process.env.WEBMENTION_IO_TOKEN
@@ -76,8 +73,8 @@ export default {
     // Old Style body / Humanist headers. A system font stack so there's
     // zero font loading and zero layout shift. See README.md "Fonts" for
     // how to swap in a Google/Bunny Fonts stack instead.
-    body: "'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif",
-    heading: "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif",
+    body: "serif",
+    heading: "serif",
     monospace: "ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace"
   },
 
@@ -85,11 +82,11 @@ export default {
     // Color palette and design tokens. Edit these to customize your site's
     // appearance. All CSS variables in 01-variables.css.njk reference these values.
     light: {
-      bg: "#ffffff",
-      bgSecondary: "#f4f4f5",
-      font: "#18181b",
+      bg: "#000000",
+      bgSecondary: "#202020",
+      font: "#ffffff",
       primary: "#3563e9",
-      lightGrey: "#e4e4e7",
+      lightGrey: "#7f7f7f",
       grey: "#a1a1aa",
       darkGrey: "#52525b",
       error: "#dc2626",
@@ -98,11 +95,11 @@ export default {
       linkHover: "#1d4ed8"
     },
     dark: {
-      bg: "#18181b",
-      bgSecondary: "#27272a",
-      font: "#f4f4f5",
+      bg: "#000000",
+      bgSecondary: "#202020",
+      font: "#ffffff",
       primary: "#6d8cf0",
-      lightGrey: "#3f3f46",
+      lightGrey: "#7f7f7f",
       grey: "#52525b",
       darkGrey: "#a1a1aa",
       error: "#f87171",
