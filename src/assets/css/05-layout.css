@@ -27,7 +27,12 @@ article {
   overflow-x: hidden;
   width: 100%;
 }
-
+.flat-row {
+  flex-wrap: wrap;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+}
 .e-content {
   max-width: 100%;
   width: 100%;

@@ -23,7 +23,7 @@ export default {
     // IndieAuth) and rendered in <head> and the footer h-card.
     relMe: [
       "mailto:moxie@gotmox.fyi",
-      "https://github.com/youruser"
+      "https://github.com/robotmoxie"
     ]
   },
 
@@ -34,8 +34,8 @@ export default {
     twitterCardFallback: false
   },
 
-  nav: true, // whether nav.js entries render in the header/footer
-  sidebar: true, // whether the optional <aside> (recent posts, rel=me links) renders
+  nav: false, // whether nav.js entries render in the header/footer
+  sidebar: false, // whether the optional <aside> (recent posts, rel=me links) renders
 
   // Number of posts to show on the homepage
   homepagePostsLimit: 20,
@@ -43,7 +43,7 @@ export default {
   // Source repo. Used by the hero's "Learn more" link, the colophon, and
   // the footer's "Source" link. Point this at your own fork once you have
   // one.
-  repoUrl: "https://github.com/brennanbrown/11ty-Indie-Web-Blog-Starter",
+  repoUrl: "https://github.com/Afronaut/gotmox.fyi11ty.git",
 
   // The dismissible intro banner shown on the homepage (see
   // partials/hero.njk). Meant to explain the starter to a first-time
@@ -119,9 +119,9 @@ export default {
   },
 
   credits: {
-    madeBy: "Brennan Kenneth Brown",
-    madeByUrl: "https://brennan.day",
-    project: "Berry House",
-    projectUrl: "https://berryhouse.ca"
+    madeBy: "siddFinch",
+    madeByUrl: "https://siddfinch.dev",
+    project: "gotmox.fyi v2",
+    projectUrl: "https://github.com/Afronaut/gotmox.fyi11ty.git"
   }
 };

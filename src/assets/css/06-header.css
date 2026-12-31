@@ -10,12 +10,11 @@
   overflow-wrap: break-word;
   word-wrap: break-word;
 }
-.flat-row {
-  flex-wrap: wrap;
-  display: flex;
-  flex-direction: row;
-  align-items: flex-end;
+
+a.logo {
+  margin-right: 0.5em;
 }
+
 .site-title {
   margin-bottom: 0.25rem;
 }

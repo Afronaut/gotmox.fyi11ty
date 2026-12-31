@@ -1,3 +1,5 @@
+# Original stuff written by Brennan Under thr Cut. Not necessary
+---
 # IndieWeb 11ty Starter
 
 ![Screenshot](https://raw.githubusercontent.com/brennanbrown/11ty-Indie-Web-Blog-Starter/refs/heads/main/src/assets/images/og-default.png)
