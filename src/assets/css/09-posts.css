@@ -6,16 +6,9 @@
 /* --- Post header-anchor links (added by markdown-it-anchor) --- */
 .header-anchor {
   margin-left: 0.5rem;
-  text-decoration: none;
-  opacity: 0;
+  display: none;
 }
 
-h2:hover .header-anchor,
-h3:hover .header-anchor,
-h4:hover .header-anchor,
-.header-anchor:focus {
-  opacity: 1;
-}
 
 /* --- Post meta / tags --- */
 .post-meta {
@@ -39,9 +32,7 @@ h4:hover .header-anchor,
 }
 
 /* --- Homepage post list (h-feed of h-entry previews) --- */
-.h-feed .h-entry {
 
-}
 
 .h-feed .h-entry:first-of-type {
   border-top: none;

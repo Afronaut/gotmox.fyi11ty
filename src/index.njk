@@ -10,9 +10,9 @@ title:
   </div>
   {% for post in collections.posts | head(site.homepagePostsLimit) %}
     <article class="h-entry post-preview">
-      <h1 class="p-name post-title">
+      <h2 class="p-name post-title">
         <a class="u-url" href="{{ post.url }}" data-pagefind-meta="title">{{ post.data.title }}</a>
-      </h1>
+      </h2>
       <p class="post-meta">
         <time class="dt-published" datetime="{{ post.date | isoDate }}">{{ post.date | readableDate }}</time>
         <span class="post-stats">{{ post.templateContent | readingTime }}</span>

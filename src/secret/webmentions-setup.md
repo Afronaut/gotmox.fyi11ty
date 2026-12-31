@@ -2,8 +2,7 @@
 title: "How Webmentions Work"
 date: 2026-06-20
 description: "A walkthrough of implementing webmentions on a static site, from setup to display, including webmention.io integration, Eleventy filters, and CSS styling."
-postType: article
-tags: ["indieweb", "webmentions", "eleventy", "microformats"]
+eleventyExcludeFromCollections: true
 ---
 
 This guide walks through implementing webmentions on a static site, from setup to display. Webmentions enable notifications across websites and are a W3C Recommendation. If somebody links to your content from their own site, their server can send a webmention to your endpoint, allowing you to receive and display likes, reposts, replies, and mentions.

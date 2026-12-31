@@ -19,7 +19,7 @@ export default function (eleventyConfig) {
       permalink: markdownItAnchor.permalink.ariaHidden({
         placement: "after",
         class: "header-anchor",
-        symbol: "#"
+        symbol: ""
       }),
       level: [2, 3, 4],
       // Reuse Eleventy's built-in slugify filter so heading ids match

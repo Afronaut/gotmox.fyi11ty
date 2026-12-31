@@ -2,8 +2,7 @@
 title: "A Guide to Forking this Starter"
 date: 2026-08-11
 description: "A step-by-step guide to setting up the IndieWeb 11ty Starter for your own site, from deleting demo content to updating configuration and deployment."
-postType: article
-tags: ["11ty", "indieweb", "tutorial", "setup"]
+eleventyExcludeFromCollections: true
 ---
 
 So. you've found my IndieWeb 11ty Starter and want to make it your own. This guide covers the essential setup steps to transform this starter into your personal site.

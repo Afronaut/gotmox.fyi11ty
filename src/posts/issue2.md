@@ -1,6 +1,5 @@
 ---
 title: "2 - hey bitch"
-permalink: posts/issue2.html
 date: 2026-12-22
 description: do you really really really wanna go hard
 ---

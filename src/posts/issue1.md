@@ -1,6 +1,5 @@
 ---
 title: "1 - Baby's First Email"
-permalink: posts/issue1.html
 date: 2026-12-22
 description: i don't know what I expected
 ---

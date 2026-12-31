@@ -1,6 +1,5 @@
 ---
 title: "03 - Blogging in the Age of Insecurity"
-permalink: posts/issue3.html
 date: 2026-12-26
 description: i could say "people ask me questions at the worst times" but it was these evil hands that opened the inbox
 ---
@@ -19,7 +18,7 @@ P.S. Use 11ty and cms.folk.zone and you won't have to write your HTML by hand ev
 
 ---
 
-My answer to this was unseasonably thorough! I had to learn how to link within a page so that I could hook up the HTML for a TL;DR! Which you can go right to: [HERE!](#tldr)
+My answer to this was unseasonably thorough! I had to learn how to link within a page so that I could hook up the HTML for a TL;DR! Which you can go right to: [HERE!](#so-tl-dr)
 Great question, siddFinch. And wow, what a fantastic recommendation, that'll streamline getting these posts out considerably! For this post, though, I'll still bang out all the HTML myself. I'm on hour 2 or so of a 5 hour high, and can't be complicating things too much for myself.
 
 Without cooing too much about it, every human being alive is a pretty vulnerable creature. We're attuned to things like mood, atmosphere, social pressure, cultural norms, you name it- if you're listening attentively in any given conversation, you'll develop an ear for things like subtext, context, personal experience, historical reference- and that's all just the underpinning of making a simple statement. Everything you say comes from somewhere, and the more you know, the more you know.
@@ -75,7 +74,7 @@ Your writing skill is what it is. Is it good? I don't know. Is it bad? I don't c
 
 Usually I try to be more cantankerous and glib, but your question was very sincere. You can fuck around more next time, I don't mind. But with your help I'm setting a pretty good baseline for what people can expect when they ask me to take them seriously, and I really appreciate that.
 
-<h1 id="tldr"> So, TL;DR?</h1>
+## So, TL;DR?
 - When you want to blog, first eliminate all doubt by whatever means you can.
 - Then, identify your motive for speaking and what audience you're speaking to.
 - Say what you mean to say as soon as you're able to say it, to the people you want to say it to.

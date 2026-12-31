@@ -2,8 +2,7 @@
 title: "Customizing Your Site's Design"
 date: 2026-08-12
 description: "An in-depth guide to customizing the IndieWeb 11ty Starter's design, from colour palettes and typography to layout and animations."
-postType: article
-tags: ["11ty", "css", "design", "tutorial"]
+eleventyExcludeFromCollections: true
 ---
 
 The IndieWeb 11ty Starter uses a minimal design with chota.css as the base framework. This guide shows you how to transform that minimal foundation into a design that's uniquely yours.

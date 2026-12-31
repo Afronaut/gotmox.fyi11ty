@@ -2,8 +2,7 @@
 title: "Webmention Test Post"
 date: 2026-12-13
 description: "A live fixture for testing the starter's webmention endpoint, receiving flow, and build-time rendering."
-postType: article
-tags: ["indieweb", "webmentions", "test"]
+eleventyExcludeFromCollections: true
 ---
 
 This post is a small live fixture for testing webmentions end to end. It links to [the webmention setup guide](/posts/webmentions-setup/), so after deploying the site you can use this post as the `source` and the setup guide as the `target`.

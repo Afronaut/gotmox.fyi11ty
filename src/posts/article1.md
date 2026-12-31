@@ -1,6 +1,5 @@
 ---
 title: "E1 - Fuck Whatever Dario Said"
-permalink: posts/article1.html
 date: 2026-12-23
 description: billionaires hate her! local dyke explains how to turn your brain back on for FREE
 ---
@@ -18,7 +17,7 @@ Come out of the dark of their 2008 to our magical 2026 and AI will aggregate the
 
 And let's face it, it's too fucking convenient to dig like that. "Convenience poisoning" sounds like some boomer shit about how everyone's spoiled while being definitionally some liberal weeping about how everything that's easy is wrong, which means it's perfect and that's what I'm gonna call it.
 
-<center><img src= https://moxie.sproutling.site/fordummies.jpg style="width: 50%; height: auto;"></center>
+<center><img src= https://moxie.sproutling.site/fordummies.jpg style="width: 50%;"></center>
 
 Now, convenience poisoning, it's subtle. Everybody likes convenience! Convenience is good! That's why we have convenience stores! Something in life ought to be easy. And you'd think, as a dyke, that I'd be all in on the whole "fully automated luxury space communism" type shit, but that's not my background. I know the value of labor because I spent my youth paying the price for fucking off and not doing what I was asked. When even Grandma is sick of your shit, shape up!
 

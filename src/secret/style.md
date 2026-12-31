@@ -3,6 +3,7 @@ title: "Markdown Style Guide"
 date: 2026-01-05
 description: "Common Markdown elements in one post, for reference."
 postType: article
+eleventyExcludeFromCollections: true
 ---
 
 This page demonstrates what Markdown renders like on this site. Use it as a reference when writing your own posts.
