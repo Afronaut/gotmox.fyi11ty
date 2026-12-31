@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="{{ site.language }}" class="no-js">
+<head>
+  {% include "partials/head.njk" %}
+</head>
+<body>
+  <script>document.documentElement.classList.remove('no-js');</script>
+  {% include "partials/header.njk" %}
+  <main>
+      <div class="container">
+        {{ content | safe }}
+      </div>
+  </main>
+  {% include "partials/footer.njk" %}
+  {% getBundle "fontawesome" %}
+</body>
+</html>
