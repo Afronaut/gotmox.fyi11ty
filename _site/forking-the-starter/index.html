@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Guide to Forking this Starter | You Got Moxie</title>
+<meta name="description" content="You Got Moxie is an advice website where I decide what you should do.">
+<link rel="canonical" href="https://example.com/forking-the-starter/">
+<link rel="icon" type="image/jpg" href="https://moxie.sproutling.site/ygmlogo.jpg">
+
+<!-- Open Graph -->
+<meta property="og:title" content="A Guide to Forking this Starter">
+<meta property="og:description" content="You Got Moxie is an advice website where I decide what you should do.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/forking-the-starter/">
+<meta property="og:image" content="https://example.com/assets/images/og-default.png">
+
+
+
+<!-- IndieWeb discovery -->
+<link rel="webmention" href="https://webmention.io/example.com/webmention">
+
+<!-- Feeds -->
+
+  
+    <link rel="alternate" type="application/rss+xml" title="You Got Moxie" href="https://example.com/feed.xml">
+  
+  
+    <link rel="alternate" type="application/json" title="You Got Moxie" href="https://example.com/feed.json">
+  
+
+
+<!-- CSS -->
+<link rel="stylesheet" href="/assets/css/vendor/chota.css?v=8966d488">
+<link rel="stylesheet" href="/assets/css/01-variables.css">
+<link rel="stylesheet" href="/assets/css/02-typography.css?v=738cde7e">
+<link rel="stylesheet" href="/assets/css/03-icons.css?v=ddf8d36d">
+<link rel="stylesheet" href="/assets/css/04-accessibility.css?v=c7b88892">
+<link rel="stylesheet" href="/assets/css/05-layout.css?v=8ac0e1b5">
+<link rel="stylesheet" href="/assets/css/06-header.css?v=a3a6a30f">
+<link rel="stylesheet" href="/assets/css/08-h-card.css">
+<link rel="stylesheet" href="/assets/css/09-posts.css?v=aa745ec8">
+<link rel="stylesheet" href="/assets/css/10-archive.css?v=e214dcbe">
+<link rel="stylesheet" href="/assets/css/11-webmentions.css?v=150d94de">
+<link rel="stylesheet" href="/assets/css/12-footer.css?v=22a52808">
+<link rel="stylesheet" href="/assets/css/14-progressive-enhancement.css?v=d99df660">
+<link rel="stylesheet" href="/assets/css/15-pagefind.css?v=5eb46d85">
+<link rel="stylesheet" href="/assets/css/syntax-highlighting.css?v=829510fb">
+
+<!-- JavaScript -->
+
+
+
+  
+    <link rel="me" href="mailto:moxie@gotmox.fyi">
+  
+    <link rel="me" href="https://github.com/youruser">
+  
+
+
+</head>
+<body>
+  <script>document.documentElement.classList.remove('no-js');</script>
+  
+<header class="site-header" role="banner">
+  <div class="site-header-inner container">
+<h1> <a href="/"><img src="https://moxie.sproutling.site/ygmlogo.jpg"></a></h1>
+<p> You Got Moxie is an advice website where I decide what you should do. </p>
+<p> <a href="/"> Home</a> <a href="/about/"> About</a> <a href="https://ko-fi.com/yougotmoxie"> Ko-Fi </a>   <a href="/feed.xml">
+            <a href="/feed.xml">RSS</a>
+<p>Get Moxie <a href="moxie@gotmox.fyi"> by sending an email here<a>! (<span class="__cf_email__" data-cfemail="98f5f7e0f1fdd8fff7ecf5f7e0b6fee1f1">[email&#160;protected]</span>) </a></a></p>
+
+</a></p></div></header>
+  <main>
+      <div class="container">
+        <article class="h-entry page">
+  <header>
+    <h1 class="p-name">A Guide to Forking this Starter</h1>
+  </header>
+  <div class="e-content">
+    <p>So. you've found my IndieWeb 11ty Starter and want to make it your own. This guide covers the essential setup steps to transform this starter into your personal site.</p>
+<p>For design customization (colors, typography, layout, animations), see <a href="/posts/customizing-your-sites-design/">Customizing Your Site's Design</a>.</p>
+<h2 id="delete-demo-content" tabindex="-1">Delete Demo Content <a class="header-anchor" href="#delete-demo-content" aria-hidden="true">#</a></h2>
+<p>First, remove the placeholder content that comes with the starter:</p>
+<h3 id="remove-example-posts" tabindex="-1">Remove Example Posts <a class="header-anchor" href="#remove-example-posts" aria-hidden="true">#</a></h3>
+<p>Delete all posts in <code>src/posts/</code>: these are example posts that demonstrate the starter's features. You'll want to start fresh with your own content.</p>
+<h3 id="update-placeholder-pages" tabindex="-1">Update Placeholder Pages <a class="header-anchor" href="#update-placeholder-pages" aria-hidden="true">#</a></h3>
+<p>Either delete or update these pages:</p>
+<ul>
+<li><code>src/about.md</code>: Replace with your own about page</li>
+<li><code>src/contact.md</code>: Update with your contact information</li>
+<li><code>src/colophon.md</code>: Update with your site's colophon or remove it</li>
+<li><code>src/guestbook.md</code> and <code>src/comments.md</code>: Update if you're using these features</li>
+</ul>
+<h3 id="remove-demo-images" tabindex="-1">Remove Demo Images <a class="header-anchor" href="#remove-demo-images" aria-hidden="true">#</a></h3>
+<p>Delete the demo images in <code>src/assets/images/posts/</code> or replace them with your own content.</p>
+<h3 id="post-front-matter-reference" tabindex="-1">Post Front Matter Reference <a class="header-anchor" href="#post-front-matter-reference" aria-hidden="true">#</a></h3>
+<p>Since you're deleting all the demo posts, here's the front matter format to use for your new posts:</p>
+<pre class="language-yaml"><code class="language-yaml"><span class="token punctuation">---</span>
+<span class="token key atrule">title</span><span class="token punctuation">:</span> <span class="token string">"Your Post Title"</span>
+<span class="token key atrule">date</span><span class="token punctuation">:</span> <span class="token datetime number">2026-08-12</span>
+<span class="token key atrule">description</span><span class="token punctuation">:</span> <span class="token string">"A short description for RSS feeds and search results"</span>
+<span class="token key atrule">postType</span><span class="token punctuation">:</span> article
+<span class="token key atrule">tags</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token string">"11ty"</span><span class="token punctuation">,</span> <span class="token string">"indieweb"</span><span class="token punctuation">,</span> <span class="token string">"tutorial"</span><span class="token punctuation">]</span>
+<span class="token key atrule">featured_image</span><span class="token punctuation">:</span> /assets/images/posts/your<span class="token punctuation">-</span>image.jpg
+<span class="token key atrule">featured_image_alt</span><span class="token punctuation">:</span> <span class="token string">"Alt text describing the image for screen readers"</span>
+<span class="token key atrule">featured_image_caption</span><span class="token punctuation">:</span> <span class="token string">"Photo by [Author](https://example.com)"</span>
+<span class="token punctuation">---</span></code></pre>
+<p><strong>Front matter fields:</strong></p>
+<ul>
+<li><code>title</code>: Your post title (required)</li>
+<li><code>date</code>: Publication date in YYYY-MM-DD format (required)</li>
+<li><code>description</code>: Short description for feeds and SEO (recommended)</li>
+<li><code>postType</code>: Post type for IndieWeb (article, note, etc.)</li>
+<li><code>tags</code>: Array of tags for categorization</li>
+<li><code>featured_image</code>: Path to featured image (optional)</li>
+<li><code>featured_image_alt</code>: Alt text for accessibility (required if using featured_image)</li>
+<li><code>featured_image_caption</code>: Caption below image (optional, supports Markdown)</li>
+</ul>
+<h2 id="update-site-configuration" tabindex="-1">Update Site Configuration <a class="header-anchor" href="#update-site-configuration" aria-hidden="true">#</a></h2>
+<p>The heart of your site configuration lives in <code>src/_data/site.js</code>. Update these fields:</p>
+<h3 id="basic-site-identity" tabindex="-1">Basic Site Identity <a class="header-anchor" href="#basic-site-identity" aria-hidden="true">#</a></h3>
+<pre class="language-javascript"><code class="language-javascript"><span class="token literal-property property">title</span><span class="token operator">:</span> <span class="token string">"Your Site Title"</span><span class="token punctuation">,</span>
+<span class="token literal-property property">description</span><span class="token operator">:</span> <span class="token string">"Your site description"</span><span class="token punctuation">,</span>
+<span class="token literal-property property">url</span><span class="token operator">:</span> <span class="token string">"https://yourdomain.com"</span><span class="token punctuation">,</span>
+<span class="token literal-property property">language</span><span class="token operator">:</span> <span class="token string">"en"</span></code></pre>
+<h3 id="your-h-card-author-information" tabindex="-1">Your h-card (Author Information) <a class="header-anchor" href="#your-h-card-author-information" aria-hidden="true">#</a></h3>
+<pre class="language-javascript"><code class="language-javascript"><span class="token literal-property property">author</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">name</span><span class="token operator">:</span> <span class="token string">"Your Name"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">url</span><span class="token operator">:</span> <span class="token string">"https://yourdomain.com"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">photo</span><span class="token operator">:</span> <span class="token string">"/assets/images/author.jpg"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">email</span><span class="token operator">:</span> <span class="token string">"you@example.com"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">bio</span><span class="token operator">:</span> <span class="token string">"Your short bio"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">relMe</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token string">"https://github.com/yourusername"</span><span class="token punctuation">,</span>
+    <span class="token string">"https://twitter.com/yourusername"</span>
+  <span class="token punctuation">]</span>
+<span class="token punctuation">}</span></code></pre>
+<p>The <code>relMe</code> links are important for IndieWeb identity verification: they prove you own these profiles.</p>
+<h3 id="seo-and-open-graph" tabindex="-1">SEO and Open Graph <a class="header-anchor" href="#seo-and-open-graph" aria-hidden="true">#</a></h3>
+<pre class="language-javascript"><code class="language-javascript"><span class="token literal-property property">seo</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">defaultImage</span><span class="token operator">:</span> <span class="token string">"/assets/images/og-default.png"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">twitterCard</span><span class="token operator">:</span> <span class="token boolean">true</span>
+<span class="token punctuation">}</span></code></pre>
+<p>Update the default OG image path to your own image.</p>
+<h3 id="footer-content" tabindex="-1">Footer Content <a class="header-anchor" href="#footer-content" aria-hidden="true">#</a></h3>
+<pre class="language-javascript"><code class="language-javascript"><span class="token literal-property property">license</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">name</span><span class="token operator">:</span> <span class="token string">"CC BY-SA 4.0"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">url</span><span class="token operator">:</span> <span class="token string">"https://creativecommons.org/licenses/by-sa/4.0/"</span>
+<span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token literal-property property">credits</span><span class="token operator">:</span> <span class="token string">"Built by Your Name"</span></code></pre>
+<h2 id="customize-navigation-and-sidebar" tabindex="-1">Customize Navigation and Sidebar <a class="header-anchor" href="#customize-navigation-and-sidebar" aria-hidden="true">#</a></h2>
+<h3 id="navigation-links" tabindex="-1">Navigation Links <a class="header-anchor" href="#navigation-links" aria-hidden="true">#</a></h3>
+<p>Edit <code>src/_data/nav.js</code> to customize your main navigation:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">[</span>
+  <span class="token punctuation">{</span> <span class="token literal-property property">title</span><span class="token operator">:</span> <span class="token string">"Home"</span><span class="token punctuation">,</span> <span class="token literal-property property">url</span><span class="token operator">:</span> <span class="token string">"/"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span> <span class="token literal-property property">title</span><span class="token operator">:</span> <span class="token string">"About"</span><span class="token punctuation">,</span> <span class="token literal-property property">url</span><span class="token operator">:</span> <span class="token string">"/about/"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span> <span class="token literal-property property">title</span><span class="token operator">:</span> <span class="token string">"Blog"</span><span class="token punctuation">,</span> <span class="token literal-property property">url</span><span class="token operator">:</span> <span class="token string">"/posts/"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token punctuation">{</span> <span class="token literal-property property">title</span><span class="token operator">:</span> <span class="token string">"Contact"</span><span class="token punctuation">,</span> <span class="token literal-property property">url</span><span class="token operator">:</span> <span class="token string">"/contact/"</span> <span class="token punctuation">}</span>
+<span class="token punctuation">]</span><span class="token punctuation">;</span></code></pre>
+<h3 id="sidebar-content" tabindex="-1">Sidebar Content <a class="header-anchor" href="#sidebar-content" aria-hidden="true">#</a></h3>
+<p>The sidebar (aside section) displays your about card, recent posts, blogroll, and webrings. You can customize each:</p>
+<ul>
+<li><strong>Blogroll</strong>: Edit <code>src/_data/blogroll.js</code> with sites you want to link to</li>
+<li><strong>Webrings</strong>: Edit <code>src/_data/webrings.js</code> with webrings you're part of</li>
+<li><strong>Disable sidebar</strong>: Set <code>sidebar: false</code> in <code>src/_data/site.js</code> if you don't want it</li>
+</ul>
+<h2 id="replace-favicons" tabindex="-1">Replace Favicons <a class="header-anchor" href="#replace-favicons" aria-hidden="true">#</a></h2>
+<p>The starter includes a complete favicon set in <code>src/assets/images/favicon/</code>. To create your own:</p>
+<h3 id="generate-your-favicons" tabindex="-1">Generate Your Favicons <a class="header-anchor" href="#generate-your-favicons" aria-hidden="true">#</a></h3>
+<ul>
+<li><strong>Easy option</strong>: <a href="https://favicon.io/emoji-favicons/">favicon.io</a>: Generate emoji-based favicons quickly</li>
+<li><strong>In-depth option</strong>: <a href="https://realfavicongenerator.net/">RealFaviconGenerator.net</a>: Generate a complete set from a single image</li>
+</ul>
+<h3 id="replace-the-files" tabindex="-1">Replace the Files <a class="header-anchor" href="#replace-the-files" aria-hidden="true">#</a></h3>
+<ol>
+<li>Generate your favicon set using one of the tools above</li>
+<li>Replace all files in <code>src/assets/images/favicon/</code></li>
+<li>Update <code>site.webmanifest</code> if you change the manifest content</li>
+</ol>
+<p>The favicon set includes:</p>
+<ul>
+<li><code>favicon.ico</code>: Legacy browser support</li>
+<li><code>favicon-16x16.png</code> and <code>favicon-32x32.png</code>: Standard sizes</li>
+<li><code>apple-touch-icon.png</code>: iOS home screen icon</li>
+<li><code>android-chrome-192x192.png</code> and <code>android-chrome-512x512.png</code>: Android support</li>
+<li><code>site.webmanifest</code>: Web app manifest</li>
+</ul>
+<h2 id="update-guestbook-and-comments" tabindex="-1">Update Guestbook and Comments <a class="header-anchor" href="#update-guestbook-and-comments" aria-hidden="true">#</a></h2>
+<p>If you're using the guestbook or comments features, update the data files:</p>
+<h3 id="guestbook" tabindex="-1">Guestbook <a class="header-anchor" href="#guestbook" aria-hidden="true">#</a></h3>
+<p>Edit <code>src/_data/guestbooks.js</code> to link to your preferred guestbook service:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>
+    <span class="token literal-property property">name</span><span class="token operator">:</span> <span class="token string">"Your Guestbook"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">url</span><span class="token operator">:</span> <span class="token string">"https://yourguestbook.service"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">]</span><span class="token punctuation">;</span></code></pre>
+<h3 id="comments" tabindex="-1">Comments <a class="header-anchor" href="#comments" aria-hidden="true">#</a></h3>
+<p>Edit <code>src/_data/comments.js</code> to link to your preferred comment service:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">[</span>
+  <span class="token punctuation">{</span>
+    <span class="token literal-property property">name</span><span class="token operator">:</span> <span class="token string">"Your Comments"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">url</span><span class="token operator">:</span> <span class="token string">"https://yourcomments.service"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">]</span><span class="token punctuation">;</span></code></pre>
+<p>If you don't want these features, you can:</p>
+<ul>
+<li>Delete the data files</li>
+<li>Remove the guestbook and comments pages</li>
+<li>Remove the links from your navigation</li>
+</ul>
+<h2 id="set-up-webmentions-optional" tabindex="-1">Set Up Webmentions (Optional) <a class="header-anchor" href="#set-up-webmentions-optional" aria-hidden="true">#</a></h2>
+<p>Webmentions allow your site to send and receive mentions from other IndieWeb sites.</p>
+<h3 id="enable-webmentions" tabindex="-1">Enable Webmentions <a class="header-anchor" href="#enable-webmentions" aria-hidden="true">#</a></h3>
+<ol>
+<li>Sign up at <a href="https://webmention.io">webmention.io</a> or <a href="https://folk.zone">webmention.folk.zone</a></li>
+<li>Copy <code>.env.example</code> to <code>.env</code> and set <code>WEBMENTION_IO_TOKEN</code></li>
+<li>Set the same environment variable in your deployment platform (Netlify, Vercel, etc.)</li>
+</ol>
+<h3 id="disable-webmentions" tabindex="-1">Disable Webmentions <a class="header-anchor" href="#disable-webmentions" aria-hidden="true">#</a></h3>
+<p>If you don't want webmentions:</p>
+<ul>
+<li>Remove the webmention-related code from <code>src/_data/webmentions.js</code></li>
+<li>Remove the webmention partial from <code>src/_includes/partials/</code></li>
+<li>Remove the webmention link tag from <code>src/_includes/partials/head.njk</code></li>
+</ul>
+<h2 id="update-deployment-configuration" tabindex="-1">Update Deployment Configuration <a class="header-anchor" href="#update-deployment-configuration" aria-hidden="true">#</a></h2>
+<h3 id="netlify" tabindex="-1">Netlify <a class="header-anchor" href="#netlify" aria-hidden="true">#</a></h3>
+<p>Update <code>netlify.toml</code> with your site name if you want custom build settings:</p>
+<pre class="language-toml"><code class="language-toml"><span class="token punctuation">[</span><span class="token table class-name">build</span><span class="token punctuation">]</span>
+  <span class="token key property">command</span> <span class="token punctuation">=</span> <span class="token string">"npm run build"</span>
+  <span class="token key property">publish</span> <span class="token punctuation">=</span> <span class="token string">"_site"</span>
+
+<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token table class-name">redirects</span><span class="token punctuation">]</span><span class="token punctuation">]</span>
+  <span class="token key property">from</span> <span class="token punctuation">=</span> <span class="token string">"/*"</span>
+  <span class="token key property">to</span> <span class="token punctuation">=</span> <span class="token string">"/index.html"</span>
+  <span class="token key property">status</span> <span class="token punctuation">=</span> <span class="token number">200</span></code></pre>
+<h3 id="github-actions" tabindex="-1">GitHub Actions <a class="header-anchor" href="#github-actions" aria-hidden="true">#</a></h3>
+<p>If you're using the included GitHub Actions workflows:</p>
+<ul>
+<li>Update <code>.github/workflows/deploy.yml</code> with your Netlify site details</li>
+<li>Add your secrets in GitHub repository settings:
+: <code>NETLIFY_AUTH_TOKEN</code>: Your Netlify personal access token
+: <code>NETLIFY_SITE_ID</code>: Your Netlify site ID</li>
+</ul>
+<h3 id="other-platforms" tabindex="-1">Other Platforms <a class="header-anchor" href="#other-platforms" aria-hidden="true">#</a></h3>
+<p>For Vercel, Cloudflare Pages, or GitHub Pages, update the respective configuration files or platform settings.</p>
+<h2 id="clean-up-demo-specific-content" tabindex="-1">Clean Up Demo-Specific Content <a class="header-anchor" href="#clean-up-demo-specific-content" aria-hidden="true">#</a></h2>
+<p>Check for any remaining demo-specific content:</p>
+<h3 id="update-feed-descriptions" tabindex="-1">Update Feed Descriptions <a class="header-anchor" href="#update-feed-descriptions" aria-hidden="true">#</a></h3>
+<p>Edit <code>src/feed.njk</code> and <code>src/feed.json.njk</code> to update the feed description with your own content.</p>
+<h3 id="check-template-comments" tabindex="-1">Check Template Comments <a class="header-anchor" href="#check-template-comments" aria-hidden="true">#</a></h3>
+<p>Review the templates in <code>src/_includes/</code> for any comments or references to the demo site that you might want to update.</p>
+<h3 id="update-readme" tabindex="-1">Update README <a class="header-anchor" href="#update-readme" aria-hidden="true">#</a></h3>
+<p>Update the <a href="http://README.md">README.md</a> with your own project information if you're publishing your fork as a separate project.</p>
+<h2 id="test-your-build" tabindex="-1">Test Your Build <a class="header-anchor" href="#test-your-build" aria-hidden="true">#</a></h2>
+<p>After making all these changes, test your build:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> run build</code></pre>
+<p>Then start the development server to preview:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> start</code></pre>
+<p>Check that:</p>
+<ul>
+<li>All pages load correctly</li>
+<li>Navigation links work</li>
+<li>Your custom content appears</li>
+<li>No console errors</li>
+<li>Images and assets load properly</li>
+</ul>
+<h2 id="deploy-your-site" tabindex="-1">Deploy Your Site <a class="header-anchor" href="#deploy-your-site" aria-hidden="true">#</a></h2>
+<p>Once everything looks good locally, deploy to your chosen platform:</p>
+<h3 id="netlify-1" tabindex="-1">Netlify <a class="header-anchor" href="#netlify-1" aria-hidden="true">#</a></h3>
+<ol>
+<li>Connect your repository to Netlify</li>
+<li>Set environment variables in Netlify dashboard</li>
+<li>Deploy</li>
+</ol>
+<h3 id="github-actions-1" tabindex="-1">GitHub Actions <a class="header-anchor" href="#github-actions-1" aria-hidden="true">#</a></h3>
+<ol>
+<li>Push to your main branch</li>
+<li>The workflow will automatically deploy to Netlify</li>
+</ol>
+<h3 id="other-platforms-1" tabindex="-1">Other Platforms <a class="header-anchor" href="#other-platforms-1" aria-hidden="true">#</a></h3>
+<p>Follow the platform's specific deployment instructions for Eleventy sites.</p>
+<h2 id="next-steps" tabindex="-1">Next Steps <a class="header-anchor" href="#next-steps" aria-hidden="true">#</a></h2>
+<p>After forking and setting up the starter:</p>
+<ol>
+<li><strong>Write your first post</strong>: Create a new markdown file in <code>src/posts/</code></li>
+<li><strong>Customize the design</strong>: See <a href="/posts/customizing-your-sites-design/">Customizing Your Site's Design</a> for colors, typography, and layout</li>
+<li><strong>Set up your domain</strong>: Point your custom domain to your deployment</li>
+<li><strong>Enable webmentions</strong>: If you want to participate in the IndieWeb conversation</li>
+<li><strong>Join webrings</strong>: Connect with other personal sites</li>
+</ol>
+<h2 id="summary" tabindex="-1">Summary <a class="header-anchor" href="#summary" aria-hidden="true">#</a></h2>
+<p>Forking this starter is about making it your own while keeping the solid foundation it provides. The steps are:</p>
+<ol>
+<li>Delete demo content (posts, pages, images)</li>
+<li>Update site configuration (<code>src/_data/site.js</code>)</li>
+<li>Customize navigation and sidebar</li>
+<li>Replace favicons</li>
+<li>Update guestbook/comments or remove them</li>
+<li>Set up webmentions (optional)</li>
+<li>Update deployment configuration</li>
+<li>Clean up any remaining demo references</li>
+<li>Test and deploy</li>
+</ol>
+<p>The starter is designed to be minimal and understandable, so don't be afraid to dive into the code and make it truly yours. The IndieWeb is about owning your space on the web: this starter just gives you a head start.</p>
+
+  </div>
+</article>
+
+      </div>
+  </main>
+  
+  <div class="site-footer-copyright container">
+    <p class="meta">
+     <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript" src="https://counter.websiteout.com/js/7/0/10/0"></script>
+
+</p><p style="font-size: 10px;">© 2026 Moxie S. G. gotmox.fyi is powered by my pals over at <a href="https://moxie.sprout.spot/"> Sprout</a>, the only social media website.</p>
+    <p></p>
+  </div>
+
+  
+</body>
+</html>

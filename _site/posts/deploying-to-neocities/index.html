@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploying Eleventy to NeoCities with CI/CD | You Got Moxie</title>
+<meta name="description" content="how do you blog with boxing gloves on">
+<link rel="canonical" href="https://example.com/posts/deploying-to-neocities/">
+<link rel="icon" type="image/jpg" href="https://moxie.sproutling.site/ygmlogo.jpg">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Deploying Eleventy to NeoCities with CI/CD">
+<meta property="og:description" content="how do you blog with boxing gloves on">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/posts/deploying-to-neocities/">
+<meta property="og:image" content="https://example.com/assets/images/og-default.png">
+
+
+
+<!-- IndieWeb discovery -->
+<link rel="webmention" href="https://webmention.io/example.com/webmention">
+
+<!-- Feeds -->
+
+  
+    <link rel="alternate" type="application/rss+xml" title="You Got Moxie" href="https://example.com/feed.xml">
+  
+  
+    <link rel="alternate" type="application/json" title="You Got Moxie" href="https://example.com/feed.json">
+  
+
+
+<!-- CSS -->
+<link rel="stylesheet" href="/assets/css/vendor/chota.css?v=8966d488">
+<link rel="stylesheet" href="/assets/css/01-variables.css">
+<link rel="stylesheet" href="/assets/css/02-typography.css?v=738cde7e">
+<link rel="stylesheet" href="/assets/css/03-icons.css?v=ddf8d36d">
+<link rel="stylesheet" href="/assets/css/04-accessibility.css?v=c7b88892">
+<link rel="stylesheet" href="/assets/css/05-layout.css?v=f45e6c18">
+<link rel="stylesheet" href="/assets/css/06-header.css?v=a3a6a30f">
+<link rel="stylesheet" href="/assets/css/07-sidebar.css?v=35eb6f98">
+<link rel="stylesheet" href="/assets/css/08-h-card.css?v=0bc0ca97">
+<link rel="stylesheet" href="/assets/css/09-posts.css?v=aa745ec8">
+<link rel="stylesheet" href="/assets/css/10-archive.css?v=e214dcbe">
+<link rel="stylesheet" href="/assets/css/11-webmentions.css?v=150d94de">
+<link rel="stylesheet" href="/assets/css/12-footer.css?v=22a52808">
+<link rel="stylesheet" href="/assets/css/13-hero.css?v=1e83b112">
+<link rel="stylesheet" href="/assets/css/14-progressive-enhancement.css?v=d99df660">
+<link rel="stylesheet" href="/assets/css/15-pagefind.css?v=5eb46d85">
+<link rel="stylesheet" href="/assets/css/syntax-highlighting.css?v=829510fb">
+
+<!-- JavaScript -->
+
+
+
+  
+    <link rel="me" href="mailto:your@email.com">
+  
+    <link rel="me" href="https://github.com/youruser">
+  
+
+
+</head>
+<body>
+  <script>document.documentElement.classList.remove('no-js');</script>
+  
+<header class="site-header" role="banner">
+  <div class="site-header-inner container">
+<h1> <a href="/index.html"><img src="https://moxie.sproutling.site/ygmlogo.jpg"></a></h1>
+<p> You Got Moxie is an advice website where I decide what you should do. </p>
+<p> <a href="index.html"> Home</a> <a href="/about.html"> About</a> <a href="https://ko-fi.com/yougotmoxie"> Ko-Fi </a>
+</p><p>Get Moxie <a href="/cdn-cgi/l/email-protection#b2dfddcadbd7f2d5ddc6dfddca9cd4cbdb"> by sending an email here<a>! (<span class="__cf_email__" data-cfemail="98f5f7e0f1fdd8fff7ecf5f7e0b6fee1f1">[email&#160;protected]</span>) </a></a></p>
+
+</div></header>
+
+    
+      <div class="container">
+        <div class="site-layout">
+          <div class="content">
+            <article class="h-entry">
+  
+    <figure class="featured-image">
+      <img src="/assets/images/posts/deploying-to-neocities.jpg" alt="A retro Windows 95-style desktop screenshot showing three open windows. The center window titled &#39;NeoCities 11ty Converter&#39; features a cheerful cartoon orange tabby cat wearing a yellow hard hat and holding a wrench and paintbrush." loading="lazy">
+      
+        <figcaption>Illustration created by the author. | <a href="https://about.gitlab.com/press/press-kit/">GitLab Logo</a> | <a href="https://commons.wikimedia.org/wiki/File:NeoCities_Logo.svg">NeoCities Logo</a></figcaption>
+      
+    </figure>
+  
+  <header class="post-header">
+    <h1 class="p-name post-title">Deploying Eleventy to NeoCities with CI/CD</h1>
+    <div class="post-meta">
+      <time class="dt-published" datetime="2026-01-01T00:00:00.000Z">January 1, 2026</time>
+      
+        <span class="separator">·</span>
+        <span class="post-type">Article by Moxie</span>
+      
+      <span class="separator">·</span>
+      <span class="post-stats">7 min read</span>
+      <span class="separator">·</span>
+      <span class="post-stats">1250 words</span>
+    </div>
+  </header>
+  <div class="e-content">
+    <p>NeoCities is a free web hosting service embracing the spirit of the early web, taking its name from the tragically-defunct GeoCities. It offers a generous free tier: 1 GB of storage and 200 GB of bandwidth, with no server management or complex configuration.</p>
+<p>This guide shows you how to automatically deploy your Eleventy static site to NeoCities using CI/CD, uploading the rendered <code>_site</code> output via their API.</p>
+<h2 id="why-neocities" tabindex="-1">Why NeoCities? <a class="header-anchor" href="#why-neocities" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>Free hosting</strong>: 1 GB storage, 200 GB bandwidth</li>
+<li><strong>No server management</strong>: Just upload files</li>
+<li><strong>Early web spirit</strong>: Community-focused, retro aesthetic</li>
+<li><strong>Backup option</strong>: Mirror your site as a backup following the 3-2-1 rule</li>
+<li><strong>Community</strong>: Join the NeoCities community</li>
+</ul>
+<h2 id="the-plan" tabindex="-1">The Plan <a class="header-anchor" href="#the-plan" aria-hidden="true">#</a></h2>
+<ol>
+<li>Automatically deploy your Eleventy site to NeoCities with each commit</li>
+<li>Support multiple authentication methods (username/password or API key)</li>
+<li>Only upload modified files to ensure no wasted bandwidth</li>
+<li>Filter out any unsupported file types automatically</li>
+<li>Ensure robust error-handling and logging</li>
+</ol>
+<p>Although, number five happened organically due to how many times I messed up and had no idea why. I am a <em>really</em> good web developer, I swear.</p>
+<p>Here's the <strong>full</strong> <a href="https://gitlab.com/brennankbrown/brennan.day/-/blob/main/.gitlab-ci.yml"><code>.gitlab-ci.yml</code></a> handling everything. It ended up rather extensive and lengthy. Everything below will be referencing this script.</p>
+<h2 id="the-neocities-api" tabindex="-1">The NeoCities API <a class="header-anchor" href="#the-neocities-api" aria-hidden="true">#</a></h2>
+<p>NeoCities provides a REST API with two authentication methods:</p>
+<h3 id="1-basic-authentication-username-password" tabindex="-1">1. Basic Authentication (Username/Password) <a class="header-anchor" href="#1-basic-authentication-username-password" aria-hidden="true">#</a></h3>
+<pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-u</span> <span class="token string">"username:password"</span> https://neocities.org/api/info</code></pre>
+<h3 id="2-bearer-token-api-key" tabindex="-1">2. Bearer Token (API Key) <a class="header-anchor" href="#2-bearer-token-api-key" aria-hidden="true">#</a></h3>
+<pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer YOUR_API_KEY"</span> https://neocities.org/api/info</code></pre>
+<p>You can get your API key at: <a href="https://neocities.org/api/key">https://neocities.org/api/key</a></p>
+<h3 id="supported-file-types" tabindex="-1">Supported File Types <a class="header-anchor" href="#supported-file-types" aria-hidden="true">#</a></h3>
+<p>NeoCities free accounts support a specific set of file extensions. The complete list includes:</p>
+<pre><code>apng asc atom avif bin cjs css csv dae eot epub geojson gif glb 
+glsl gltf gpg htm html ico jpeg jpg js json jxl key kml knowl 
+less manifest map markdown md mf mid midi mjs mtl obj opml osdx 
+otf pdf pgp pls png py rdf resolveHandle rss sass scss sf2 svg 
+text toml ts tsv ttf txt webapp webmanifest webp woff woff2 xcf 
+xml yaml yml
+</code></pre>
+<p>Files like <code>.pf_fragment</code>, <code>.pf_meta</code>, and <code>.wasm</code> (generated by Pagefind for my site's search) are <strong>not</strong> supported on free accounts.</p>
+<h2 id="setting-up-environment-variables" tabindex="-1">Setting Up Environment Variables <a class="header-anchor" href="#setting-up-environment-variables" aria-hidden="true">#</a></h2>
+<p>First, add your credentials to your CI/CD platform's environment variables. If using GitLab, go to Settings → CI/CD → Variables:</p>
+<ul>
+<li><code>NEOCITIES_USERNAME</code></li>
+<li><code>NEOCITIES_PASSWORD</code></li>
+<li><code>NEOCITIES_API_KEY</code></li>
+</ul>
+<p>Mark these as <strong>Masked</strong> for security.</p>
+<h2 id="when-deployments-run" tabindex="-1">When Deployments Run <a class="header-anchor" href="#when-deployments-run" aria-hidden="true">#</a></h2>
+<p>One thing I learned the hard way is that you don't always want to deploy every single file. After some trial and error (mostly error), I set up three triggers for the pipeline:</p>
+<ul>
+<li><strong>Automatic</strong>: Every commit to the main branch (since that's usually when you've actually fixed something)</li>
+<li><strong>Manual</strong>: You can trigger it from your CI/CD platform's web interface - handy for those &quot;oops, I need to push that again&quot; moments</li>
+<li><strong>Forced full deploy</strong>: Set <code>FORCE_FULL_DEPLOY=true</code> when you need to upload everything (great for first-time setup or when things get weird)</li>
+</ul>
+<p>For the very first deployment, the script uploads ALL supported files. This makes sense since you can't upload &quot;modified&quot; files when there's nothing there yet! The same thing happens for manual triggers or when you force a full deploy.</p>
+<h2 id="how-it-figures-out-what-to-upload" tabindex="-1">How It Figures Out What to Upload <a class="header-anchor" href="#how-it-figures-out-what-to-upload" aria-hidden="true">#</a></h2>
+<p>Eleventy builds your <code>src/</code> folder into <code>_site/</code>, but Git tracks changes in <code>src/</code>. The script needs to map between these! It does this by simply stripping the <code>src/</code> prefix from file paths.</p>
+<pre class="language-bash"><code class="language-bash"><span class="token comment"># Remove src/ prefix if it exists</span>
+<span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$file</span>"</span> <span class="token operator">==</span> src/* <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+  <span class="token assign-left variable">built_file</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${file<span class="token operator">#</span>src<span class="token operator">/</span>}</span>"</span>
+<span class="token keyword">else</span>
+  <span class="token assign-left variable">built_file</span><span class="token operator">=</span><span class="token string">"<span class="token variable">$file</span>"</span>
+<span class="token keyword">fi</span></code></pre>
+<p>The script also gives you way more debug output than you probably need:</p>
+<pre class="language-bash"><code class="language-bash">DEBUG: Modified <span class="token builtin class-name">source</span> files:
+src/posts/my-new-post.md
+src/assets/css/new-style.css
+
+DEBUG: New <span class="token builtin class-name">source</span> files:
+src/images/cat-photo.jpg
+
+DEBUG: Files to upload after mapping:
+posts/my-new-post.md
+assets/css/new-style.css
+images/cat-photo.jpg</code></pre>
+<p>It even counts how many files it's about to upload, which is satisfying to see in the logs.</p>
+<h2 id="ci-cd-extras" tabindex="-1">CI/CD Extras <a class="header-anchor" href="#ci-cd-extras" aria-hidden="true">#</a></h2>
+<p>If using GitLab, there are a couple of nice-to-have features you can enable. These don't affect the deployment itself:</p>
+<ul>
+<li><strong>Artifacts</strong>: The <code>_site</code> folder gets saved, so you can download the built site if needed</li>
+<li><strong>Environment</strong>: Tracks this as a &quot;production&quot; environment with your NeoCities URL</li>
+</ul>
+<h2 id="features" tabindex="-1">Features <a class="header-anchor" href="#features" aria-hidden="true">#</a></h2>
+<p>The script tries username/password first, then falls back to the API key to provide robustness. The <code>test_auth</code> function validates credentials before attempting upload, and provides error messages if authentication fails.</p>
+<p>Both <code>jq</code> (if available) and <code>grep</code> patterns are used to parse JSON responses, handing variations in whitespace and formatting:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token comment"># Flexible grep pattern allows for whitespace</span>
+<span class="token function">grep</span> <span class="token parameter variable">-q</span> <span class="token string">'"result":[[:space:]]*"success"'</span></code></pre>
+<p>Only modified files are uploaded after the first deployment. This speeds up deployments from minutes to seconds:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token comment"># Get changed files between commits</span>
+<span class="token function">git</span> <span class="token function">diff</span> --name-only HEAD~1 HEAD</code></pre>
+<p>The regex automatically filters to only supported file types, preventing errors from trying to upload things like the Pagefind search index files and anything else unsupported:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function">grep</span> <span class="token parameter variable">-E</span> <span class="token string">"\.(<span class="token variable">$SUPPORTED_EXTENSIONS</span>)$"</span></code></pre>
+<h2 id="error-handling" tabindex="-1">Error Handling <a class="header-anchor" href="#error-handling" aria-hidden="true">#</a></h2>
+<p>When things go wrong, the script tries outputting useful information. For authentication failures, it extracts the actual error message from NeoCities:</p>
+<pre class="language-bash"><code class="language-bash">Error type: invalid_auth
+Message: Invalid username or password</code></pre>
+<p>One particularly helpful debug feature shows just enough of your API key to verify it's correct without exposing the whole thing:</p>
+<pre class="language-bash"><code class="language-bash">API Key length: <span class="token number">64</span> characters
+First <span class="token number">8</span> chars: abcd1234<span class="token punctuation">..</span>.
+Last <span class="token number">8</span> chars: <span class="token punctuation">..</span>.efgh5678</code></pre>
+<p>The script also uses Node.js 18 in the Docker image, which matters if you're using newer JavaScript features in your build process.</p>
+<h2 id="drawbacks" tabindex="-1">Drawbacks <a class="header-anchor" href="#drawbacks" aria-hidden="true">#</a></h2>
+<p>As it can be seen from above, certain features don't work with this mirror, such as the search and contact form. In the future, I might create a separate branch for a NeoCities-friendly version of the site that doesn't automatically mirror any broken functionality. But I think this is good enough, for now.</p>
+<h2 id="debugging-parsing-errors" tabindex="-1">Debugging Parsing Errors <a class="header-anchor" href="#debugging-parsing-errors" aria-hidden="true">#</a></h2>
+<p>Curl's progress meter ended up interfering with response parsing, so I used <code>-sS</code> flags and reted stderr:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-sS</span> <span class="token parameter variable">-w</span> <span class="token string">"<span class="token entity" title="\n">\n</span>HTTP_CODE:%{http_code}"</span> <span class="token punctuation">[</span><span class="token punctuation">..</span>.<span class="token punctuation">]</span> <span class="token operator"><span class="token file-descriptor important">2</span>></span>/dev/null</code></pre>
+<p>In addition, storing curl flags in variables causes word splitting issues. We can use conditional curl commands directly instead of storing flags:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token keyword">if</span> <span class="token punctuation">[</span> <span class="token string">"<span class="token variable">$method</span>"</span> <span class="token operator">=</span> <span class="token string">"Username/Password"</span> <span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+  <span class="token assign-left variable">response</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">curl</span> <span class="token parameter variable">-sS</span> <span class="token parameter variable">-u</span> <span class="token string">"<span class="token variable">${<span class="token environment constant">USER</span>}</span>:<span class="token variable">${PASS}</span>"</span> <span class="token punctuation">[</span><span class="token punctuation">..</span>.<span class="token punctuation">]</span><span class="token variable">)</span></span>
+<span class="token keyword">else</span>
+  <span class="token assign-left variable">response</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">curl</span> <span class="token parameter variable">-sS</span> <span class="token parameter variable">-H</span> <span class="token string">"Authorization: Bearer <span class="token variable">${KEY}</span>"</span> <span class="token punctuation">[</span><span class="token punctuation">..</span>.<span class="token punctuation">]</span><span class="token variable">)</span></span>
+<span class="token keyword">fi</span></code></pre>
+<p>Multi-line string assignments cause YAML parsing errors, which means we need to use <code>echo -e</code> with <code>\n</code>:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">MODIFIED_FILES</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">$MODIFIED_FILES</span><span class="token entity" title="\n">\n</span><span class="token variable">$NEW_FILES</span>"</span><span class="token variable">)</span></span></code></pre>
+<h2 id="testing-deployment" tabindex="-1">Testing Deployment <a class="header-anchor" href="#testing-deployment" aria-hidden="true">#</a></h2>
+<p>The script is written so that authentication is tested <em>before</em> uploading atttempts. Your CI/CD platform provides detailed logs for deployment. You can visit your NeoCities site to confirm uploads, and make small changes to ensure only modified files are uploaded.</p>
+<h2 id="conclusion" tabindex="-1">Conclusion <a class="header-anchor" href="#conclusion" aria-hidden="true">#</a></h2>
+<p>Despite how seemingly simple and obvious this pipeline probably seems, it took a lot of trial and error for me. For whatever reason, when I attempted <em>only</em> API key to deploy I kept getting failures, using username and password seems a lot more reliable.</p>
+<p>Certain aspects of syntax will probably be different if you're not hosting your repository with GitLab. Sophie of <a href="https://localghost.dev">localghost.dev</a> has a write-up specific for <a href="https://localghost.dev/blog/how-i-deploy-my-eleventy-site-to-neocities/">GitHub deployment</a> which I relied on for some debugging.</p>
+<p>If you do use GitLab, it seems important to make sure your variables are stored in GitLab settings instead of being present anywhere in your repository (this would give access of your password/API key to anybody). Also ensure neither the &quot;protect variable&quot; nor the &quot;expand variable reference&quot; flags are checked.</p>
+<p>That's about it, for now!</p>
+<hr>
+<p>Do you host your site on NeoCities? I'd love to hear from other developers. Leave a comment in my guestbook or email me at hi at brennan brown dot ca!</p>
+<h2 id="resources" tabindex="-1">Resources <a class="header-anchor" href="#resources" aria-hidden="true">#</a></h2>
+<ul>
+<li><a href="https://neocities.org/api">NeoCities API Documentation</a></li>
+<li><a href="https://docs.gitlab.com/ee/ci/">GitLab CI/CD Documentation</a> (if using GitLab)</li>
+<li><a href="https://docs.github.com/en/actions">GitHub Actions Documentation</a> (if using GitHub)</li>
+<li><a href="https://www.11ty.dev/">Eleventy Documentation</a></li>
+<li><a href="https://brennanday.neocities.org">My site on NeoCities</a></li>
+</ul>
+
+  </div>
+  <footer class="post-footer">
+    
+      <div class="post-tags">
+        
+        
+          <a class="p-category tag" href="/tags/#deployment">#deployment</a>
+        
+          <a class="p-category tag" href="/tags/#cicd">#cicd</a>
+        
+          <a class="p-category tag" href="/tags/#neocities">#neocities</a>
+        
+          <a class="p-category tag" href="/tags/#tutorial">#tutorial</a>
+        
+      </div>
+    
+  </footer>
+</article>
+
+
+  
+
+
+  <section class="webmentions">
+    <h2>Webmentions</h2>
+    <p class="webmentions-empty">No webmentions yet. <a href="https://indieweb.org/Webmention" target="_blank" rel="noopener">Learn about webmentions</a></p>
+  </section>
+
+
+          </div>
+        </div>
+      </div>
+    
+  
+  
+
+<div style="display:none;"><svg class="icon-svg" viewBox="0 0 448 512"><use href="#fas-fa-rss" xlink:href="#fas-fa-rss"></use></svg><svg class="icon-svg" viewBox="0 0 512 512"><use href="#fab-fa-github" xlink:href="#fab-fa-github"></use></svg><svg class="icon-svg" viewBox="0 0 640 512"><use href="#fas-fa-scale-balanced" xlink:href="#fas-fa-scale-balanced"></use></svg></div>
+<footer class="site-footer" role="contentinfo">
+  <div class="site-footer-grid container">
+    <section class="site-footer-col" aria-label="About this site">
+      <h2 class="site-footer-heading">About</h2>
+      
+      <div class="h-card h-card--compact">
+  <img class="u-photo" src="/assets/images/author.jpg" alt="Moxie" width="48" height="48">
+    <div>
+      <p class="p-name">
+        <a class="u-url" href="https://example.com" rel="me">Moxie</a>
+      </p>
+      
+    </div>
+  </div>
+      <hr>
+      <p class="meta">how do you blog with boxing gloves on</p>
+      <p class="meta">
+        Built with
+        <a href="https://11ty.dev">Eleventy</a>,
+                            a
+        <a href="https://berryhouse.ca">Berry House</a>
+        project.
+      </p>
+    </section>
+    <nav class="site-footer-col" aria-label="Page links">
+      <h2 class="site-footer-heading">Pages</h2>
+      <ul class="site-footer-list">
+        
+          <li>
+            <a href="/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-house" xlink:href="#fas-fa-house"></use></svg>
+              
+              Home
+            </a>
+          </li>
+        
+          <li>
+            <a href="/posts/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-file-lines" xlink:href="#fas-fa-file-lines"></use></svg>
+              
+              Posts
+            </a>
+          </li>
+        
+          <li>
+            <a href="/about/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-user" xlink:href="#fas-fa-user"></use></svg>
+              
+              About
+            </a>
+          </li>
+        
+          <li>
+            <a href="/contact/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-envelope" xlink:href="#fas-fa-envelope"></use></svg>
+              
+              Contact
+            </a>
+          </li>
+        
+          <li>
+            <a href="/guestbook/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-book-open" xlink:href="#fas-fa-book-open"></use></svg>
+              
+              Guestbook
+            </a>
+          </li>
+        
+          <li>
+            <a href="/search/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-magnifying-glass" xlink:href="#fas-fa-magnifying-glass"></use></svg>
+              
+              Search
+            </a>
+          </li>
+        
+        <li>
+          <a href="/feed.xml">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-rss" xlink:href="#fas-fa-rss"></use></svg>
+            RSS</a>
+        </li>
+      </ul>
+    </nav>
+    <section class="site-footer-col" aria-label="Support and legal">
+      <h2 class="site-footer-heading">Support &amp; Legal</h2>
+      <ul class="site-footer-list">
+        <li>
+          <a href="https://github.com/brennanbrown/11ty-Indie-Web-Blog-Starter">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fab-fa-github" xlink:href="#fab-fa-github"></use></svg>
+            Source</a>
+        </li>
+        <li>
+          <a href="https://www.gnu.org/licenses/agpl-3.0.html">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-scale-balanced" xlink:href="#fas-fa-scale-balanced"></use></svg>
+            AGPL-3.0-or-later</a>
+        </li>
+        
+      </ul>
+    </section>
+  </div>
+  <div class="site-footer-copyright container">
+    <p class="meta">
+     <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript" src="https://counter.websiteout.com/js/7/0/10/0"></script>
+
+</p><p style="font-size: 10px;">© 2026 Moxie S. G. gotmox.fyi is powered by my pals over at <a href="https://moxie.sprout.spot/"> Sprout</a>, the only social media website.</p>
+    <p></p>
+  </div>
+</footer>
+  <svg style="display: none;"><symbol data-prefix="fas" data-icon="rss" class="svg-inline--fa fa-rss" role="img" viewBox="0 0 448 512" aria-hidden="true" id="fas-fa-rss"><path fill="currentColor" d="M0 64c0-17.7 14.3-32 32-32 229.8 0 416 186.2 416 416 0 17.7-14.3 32-32 32s-32-14.3-32-32C384 253.6 226.4 96 32 96 14.3 96 0 81.7 0 64zM0 416a64 64 0 1 1 128 0 64 64 0 1 1 -128 0zM32 160c159.1 0 288 128.9 288 288 0 17.7-14.3 32-32 32s-32-14.3-32-32c0-123.7-100.3-224-224-224-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></symbol></svg>
+<svg style="display: none;"><symbol data-prefix="fab" data-icon="github" class="svg-inline--fa fa-github" role="img" viewBox="0 0 512 512" aria-hidden="true" id="fab-fa-github"><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5l0 52C323 491.5 335.5 500 350.5 494 441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5l0-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21z"></path></symbol></svg>
+<svg style="display: none;"><symbol data-prefix="fas" data-icon="scale-balanced" class="svg-inline--fa fa-scale-balanced" role="img" viewBox="0 0 640 512" aria-hidden="true" id="fas-fa-scale-balanced"><path fill="currentColor" d="M384 32l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L398.4 96c-5.2 25.8-22.9 47.1-46.4 57.3l0 294.7 160 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-384 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l160 0 0-294.7c-23.5-10.3-41.2-31.6-46.4-57.3L128 96c-17.7 0-32-14.3-32-32s14.3-32 32-32l128 0c14.6-19.4 37.8-32 64-32s49.4 12.6 64 32zm55.6 288L584.4 320 512 195.8 439.6 320zM512 416c-62.9 0-115.2-34-126-78.9-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9zM126.8 195.8L54.4 320 199.3 320 126.8 195.8zM.9 337.1c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9S11.7 382 .9 337.1z"></path></symbol></svg>
+</body>
+</html>

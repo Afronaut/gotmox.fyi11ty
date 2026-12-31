@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webmention Test Post | You Got Moxie</title>
+<meta name="description" content="You Got Moxie is an advice website where I decide what you should do.">
+<link rel="canonical" href="https://gotmox.fyi/webmention-test/">
+<link rel="icon" type="image/jpg" href="https://moxie.sproutling.site/ygmlogo.jpg">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Webmention Test Post">
+<meta property="og:description" content="You Got Moxie is an advice website where I decide what you should do.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gotmox.fyi/webmention-test/">
+<meta property="og:image" content="https://gotmox.fyi/assets/images/og-default.png">
+
+
+
+<!-- IndieWeb discovery -->
+<link rel="webmention" href="https://webmention.io/example.com/webmention">
+
+<!-- Feeds -->
+
+  
+    <link rel="alternate" type="application/rss+xml" title="You Got Moxie" href="https://gotmox.fyi/feed.xml">
+  
+  
+    <link rel="alternate" type="application/json" title="You Got Moxie" href="https://gotmox.fyi/feed.json">
+  
+
+
+<!-- CSS -->
+<link rel="stylesheet" href="/assets/css/vendor/chota.css?v=064200be">
+<link rel="stylesheet" href="/assets/css/01-variables.css">
+<link rel="stylesheet" href="/assets/css/02-typography.css?v=45a41dcb">
+<link rel="stylesheet" href="/assets/css/03-icons.css">
+<link rel="stylesheet" href="/assets/css/04-accessibility.css?v=c7b88892">
+<link rel="stylesheet" href="/assets/css/05-layout.css?v=5071a024">
+<link rel="stylesheet" href="/assets/css/06-header.css?v=30bd9772">
+<link rel="stylesheet" href="/assets/css/08-h-card.css">
+<link rel="stylesheet" href="/assets/css/09-posts.css?v=3b0f1fdf">
+<link rel="stylesheet" href="/assets/css/10-archive.css?v=e214dcbe">
+<link rel="stylesheet" href="/assets/css/11-webmentions.css?v=150d94de">
+<link rel="stylesheet" href="/assets/css/12-footer.css?v=5ddf6a3a">
+<link rel="stylesheet" href="/assets/css/14-progressive-enhancement.css?v=d99df660">
+<link rel="stylesheet" href="/assets/css/15-pagefind.css?v=5eb46d85">
+<link rel="stylesheet" href="/assets/css/syntax-highlighting.css?v=829510fb">
+
+<!-- JavaScript -->
+
+
+
+  
+    <link rel="me" href="mailto:moxie@gotmox.fyi">
+  
+    <link rel="me" href="https://github.com/youruser">
+  
+
+
+</head>
+<body>
+  <script>document.documentElement.classList.remove('no-js');</script>
+  
+<header class="site-header" role="banner">
+  <div class="site-header-inner container">
+<div class="flat-row"><a href="/"><img src="https://moxie.sproutling.site/ygmlogo.jpg"></a><a href="/search/"><img src="https://moxie.sproutling.site/smp.jpg"></a></div>
+<p> You Got Moxie is an advice website where I decide what you should do. </p>
+<nav> <a href="/"> Home</a>
+  <a href="/about/"> About</a>
+  <a href="https://ko-fi.com/yougotmoxie"> Ko-Fi</a> 
+  <a href="/feed.xml">RSS</a> </nav>
+<p>Get Moxie <a href="mailto:moxie@gotmox.fyi">by sending an email here</a>! (moxie.gotmox.fyi)</p>
+
+</div></header>
+  <main>
+      <div class="container">
+        <article class="h-entry page">
+  <header>
+    <h1 class="p-name">Webmention Test Post</h1>
+  </header>
+  <div class="e-content">
+    <p>This post is a small live fixture for testing webmentions end to end. It links to <a href="/posts/webmentions-setup/">the webmention setup guide</a>, so after deploying the site you can use this post as the <code>source</code> and the setup guide as the <code>target</code>.</p>
+<h2 id="how-to-test-it" tabindex="-1">How to test it <a class="header-anchor" href="#how-to-test-it" aria-hidden="true">#</a></h2>
+<p>Make sure these values are configured for the deployed site:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">SITE_URL</span><span class="token operator">=</span>https://your-site.example
+<span class="token assign-left variable">WEBMENTION_ENDPOINT</span><span class="token operator">=</span>https://webmention.example/your-site.example/webmention
+<span class="token assign-left variable">WEBMENTION_API_BASE</span><span class="token operator">=</span>https://webmention.example/api/mentions.jf2
+<span class="token assign-left variable">WEBMENTION_IO_TOKEN</span><span class="token operator">=</span>your_token_here</code></pre>
+<p>Then send a test webmention to your configured endpoint:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-X</span> POST <span class="token string">"https://webmention.example/your-site.example/webmention"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-d</span> <span class="token string">"source=https://your-site.example/posts/webmention-test/"</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-d</span> <span class="token string">"target=https://your-site.example/posts/webmentions-setup/"</span></code></pre>
+<p>The endpoint should accept the mention, fetch this post, verify that it links to the target, and store the mention. Because this is a static site, the mention appears only after the next site build. Rebuild or redeploy the site, then open the setup guide and look for the Webmentions section at the bottom of the post.</p>
+<p>For a real production test, replace <code>webmention.example</code> and <code>your-site.example</code> with your actual webmention service and site hostname. The same flow works with <a href="http://webmention.io">webmention.io</a> or a compatible self-hosted service such as webmention.folk.zone.</p>
+
+  </div>
+</article>
+
+      </div>
+  </main>
+  
+  <div class="site-footer-copyright container">
+    <p class="meta">
+     <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript" src="https://counter.websiteout.com/js/7/0/10/0"></script>
+
+</p><p style="font-size: 10px;">© 2026 Moxie S. G. gotmox.fyi is powered by my pals over at <a href="https://moxie.sprout.spot/"> Sprout</a>, the only social media website.</p>
+    <p></p>
+  </div>
+
+  
+</body>
+</html>

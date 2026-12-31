@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building an IndieAuth Comment System | You Got Moxie</title>
+<meta name="description" content="how do you blog with boxing gloves on">
+<link rel="canonical" href="https://example.com/posts/indieauth-comments/">
+<link rel="icon" type="image/jpg" href="https://moxie.sproutling.site/ygmlogo.jpg">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Building an IndieAuth Comment System">
+<meta property="og:description" content="how do you blog with boxing gloves on">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/posts/indieauth-comments/">
+<meta property="og:image" content="https://example.com/assets/images/og-default.png">
+
+
+
+<!-- IndieWeb discovery -->
+<link rel="webmention" href="https://webmention.io/example.com/webmention">
+
+<!-- Feeds -->
+
+  
+    <link rel="alternate" type="application/rss+xml" title="You Got Moxie" href="https://example.com/feed.xml">
+  
+  
+    <link rel="alternate" type="application/json" title="You Got Moxie" href="https://example.com/feed.json">
+  
+
+
+<!-- CSS -->
+<link rel="stylesheet" href="/assets/css/vendor/chota.css?v=8966d488">
+<link rel="stylesheet" href="/assets/css/01-variables.css">
+<link rel="stylesheet" href="/assets/css/02-typography.css?v=738cde7e">
+<link rel="stylesheet" href="/assets/css/03-icons.css?v=ddf8d36d">
+<link rel="stylesheet" href="/assets/css/04-accessibility.css?v=c7b88892">
+<link rel="stylesheet" href="/assets/css/05-layout.css?v=f45e6c18">
+<link rel="stylesheet" href="/assets/css/06-header.css?v=a3a6a30f">
+<link rel="stylesheet" href="/assets/css/07-sidebar.css?v=35eb6f98">
+<link rel="stylesheet" href="/assets/css/08-h-card.css?v=0bc0ca97">
+<link rel="stylesheet" href="/assets/css/09-posts.css?v=aa745ec8">
+<link rel="stylesheet" href="/assets/css/10-archive.css?v=e214dcbe">
+<link rel="stylesheet" href="/assets/css/11-webmentions.css?v=150d94de">
+<link rel="stylesheet" href="/assets/css/12-footer.css?v=22a52808">
+<link rel="stylesheet" href="/assets/css/13-hero.css?v=1e83b112">
+<link rel="stylesheet" href="/assets/css/14-progressive-enhancement.css?v=d99df660">
+<link rel="stylesheet" href="/assets/css/15-pagefind.css?v=5eb46d85">
+<link rel="stylesheet" href="/assets/css/syntax-highlighting.css?v=829510fb">
+
+<!-- JavaScript -->
+
+
+
+  
+    <link rel="me" href="mailto:your@email.com">
+  
+    <link rel="me" href="https://github.com/youruser">
+  
+
+
+</head>
+<body>
+  <script>document.documentElement.classList.remove('no-js');</script>
+  
+<header class="site-header" role="banner">
+  <div class="site-header-inner container">
+<h1> <a href="/index.html"><img src="https://moxie.sproutling.site/ygmlogo.jpg"></a></h1>
+<p> You Got Moxie is an advice website where I decide what you should do. </p>
+<p> <a href="index.html"> Home</a> <a href="/about.html"> About</a> <a href="https://ko-fi.com/yougotmoxie"> Ko-Fi </a>
+</p><p>Get Moxie <a href="/cdn-cgi/l/email-protection#b2dfddcadbd7f2d5ddc6dfddca9cd4cbdb"> by sending an email here<a>! (<span class="__cf_email__" data-cfemail="98f5f7e0f1fdd8fff7ecf5f7e0b6fee1f1">[email&#160;protected]</span>) </a></a></p>
+
+</div></header>
+
+    
+      <div class="container">
+        <div class="site-layout">
+          <div class="content">
+            <article class="h-entry">
+  
+    <figure class="featured-image">
+      <img src="/assets/images/posts/indieauth-comments.jpg" alt="Black coffee mug on a desk displaying white text that reads &#39;COMMENTS HAVE BEEN DISABLED&#39; in a playful handwritten font. The mug sits in front of a laptop keyboard with a monitor visible in the background, creating a typical home office workspace setting." loading="lazy">
+      
+        <figcaption>Comments are certainly not disabled on this post, or any other post for that matter! <a href="https://wordpress.org/photos/photo/2756223513/">Source</a></figcaption>
+      
+    </figure>
+  
+  <header class="post-header">
+    <h1 class="p-name post-title">Building an IndieAuth Comment System</h1>
+    <div class="post-meta">
+      <time class="dt-published" datetime="2026-01-06T00:00:00.000Z">January 6, 2026</time>
+      
+        <span class="separator">·</span>
+        <span class="post-type">Article by Moxie</span>
+      
+      <span class="separator">·</span>
+      <span class="post-stats">10 min read</span>
+      <span class="separator">·</span>
+      <span class="post-stats">1933 words</span>
+    </div>
+  </header>
+  <div class="e-content">
+    <p>This guide shows you how to build a comment system for a static site using IndieAuth and Netlify Functions. Comments are stored in your git repository, giving you full ownership without third-party services.</p>
+<blockquote>
+<p><strong>Update:</strong> The architectural pattern in this post—PKCE, server-side token exchange, serverless functions, and git-backed storage—is still useful. The specific hosted <code>indieauth.com</code> endpoints originally shown here are obsolete, however, and the old Quill/indieauth.com publishing flow no longer works. Use a current provider such as <a href="https://indiekey.id/">IndieKey</a> and copy the endpoint URLs that provider gives you instead.</p>
+</blockquote>
+<h2 id="why-build-your-own" tabindex="-1">Why Build Your Own? <a class="header-anchor" href="#why-build-your-own" aria-hidden="true">#</a></h2>
+<p>Third-party comment systems like Disqus are convenient, but they come with trade-offs:</p>
+<ul>
+<li>You give away conversations and community engagement</li>
+<li>User data lives on someone else's servers</li>
+<li>You're locked into their platform</li>
+<li>Added bloat and tracking</li>
+</ul>
+<p>Building your own comment system means:</p>
+<ul>
+<li>Full ownership of your data</li>
+<li>No tracking or ads</li>
+<li>Minimal JavaScript</li>
+<li>Comments stored in your git repository</li>
+<li>Authentication via users' own websites (IndieAuth)</li>
+</ul>
+<h2 id="the-architecture" tabindex="-1">The Architecture <a class="header-anchor" href="#the-architecture" aria-hidden="true">#</a></h2>
+<p>This approach uses:</p>
+<ul>
+<li><strong>Eleventy</strong> for the static site</li>
+<li><strong>Netlify Functions</strong> for serverless backend</li>
+<li><strong>Git repository</strong> for comment storage</li>
+<li><strong>IndieAuth</strong> for authentication</li>
+</ul>
+<h2 id="getting-started-with-indieauth" tabindex="-1">Getting Started with IndieAuth <a class="header-anchor" href="#getting-started-with-indieauth" aria-hidden="true">#</a></h2>
+<p>First, what is IndieAuth? It's a way to sign in to websites using your own domain name. If you have a website, you can use it to log in anywhere that supports IndieAuth, no need for yet another username and password.</p>
+<p>To set this up, your site needs to advertise an authorization endpoint and token endpoint in its <code>&lt;head&gt;</code>:</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>authorization_endpoint<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://auth.example.com/auth<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>token_endpoint<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://auth.example.com/auth/token<span class="token punctuation">"</span></span><span class="token punctuation">></span></span></code></pre>
+<p>These tell IndieAuth clients where to send authentication requests and where to exchange authorization codes for access tokens. Many current providers also expose an <code>indieauth-metadata</code> URL, which clients can use to discover the same information plus supported PKCE methods. Use the exact URLs supplied by your provider. I'm implementing OAuth 2.0 with PKCE (Proof Key for Code Exchange) for security.</p>
+<h3 id="step-1-the-sign-in-form" tabindex="-1">Step 1: The Sign-In Form <a class="header-anchor" href="#step-1-the-sign-in-form" aria-hidden="true">#</a></h3>
+<p>The comment form starts simple, just asking for the user's website:</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>form</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>indieauth-form<span class="token punctuation">"</span></span> <span class="token attr-name">action</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://auth.example.com/auth<span class="token punctuation">"</span></span> <span class="token attr-name">method</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>get<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>me<span class="token punctuation">"</span></span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>url<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>me<span class="token punctuation">"</span></span> <span class="token attr-name">placeholder</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://yourdomain.com<span class="token punctuation">"</span></span> <span class="token attr-name">required</span> <span class="token punctuation">/></span></span>
+  <span class="token comment">&lt;!-- Hidden fields for OAuth --></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hidden<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>client_id<span class="token punctuation">"</span></span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>{{ site.url }}<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hidden<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>redirect_uri<span class="token punctuation">"</span></span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>{{ site.url }}/auth/callback<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hidden<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>state<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>auth-state<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hidden<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>code_challenge<span class="token punctuation">"</span></span> <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>auth-code-challenge<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>input</span> <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hidden<span class="token punctuation">"</span></span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>code_challenge_method<span class="token punctuation">"</span></span> <span class="token attr-name">value</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>S256<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>form</span><span class="token punctuation">></span></span></code></pre>
+<h3 id="step-2-pkce-keeping-things-secure" tabindex="-1">Step 2: PKCE: Keeping Things Secure <a class="header-anchor" href="#step-2-pkce-keeping-things-secure" aria-hidden="true">#</a></h3>
+<p>PKCE is what prevents someone from intercepting your authorization code. We generate a random &quot;code verifier&quot; and create a &quot;code challenge&quot; from it:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">generatePKCE</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> verifier <span class="token operator">=</span> <span class="token function">generateRandomString</span><span class="token punctuation">(</span><span class="token number">128</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> challenge <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">sha256</span><span class="token punctuation">(</span>verifier<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  
+  sessionStorage<span class="token punctuation">.</span><span class="token function">setItem</span><span class="token punctuation">(</span><span class="token string">'pkce_verifier'</span><span class="token punctuation">,</span> verifier<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    <span class="token literal-property property">verifier</span><span class="token operator">:</span> verifier<span class="token punctuation">,</span>
+    <span class="token literal-property property">challenge</span><span class="token operator">:</span> challenge
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h3 id="step-3-the-callback" tabindex="-1">Step 3: The Callback <a class="header-anchor" href="#step-3-the-callback" aria-hidden="true">#</a></h3>
+<p>After the user authenticates, IndieAuth redirects them back to our site with an authorization code. We handle this in a Netlify function that:</p>
+<ul>
+<li>Verifies the state parameter matches what we sent</li>
+<li>Exchanges the code for an access token</li>
+<li>Passes the token back to our main page</li>
+</ul>
+<h2 id="pitfall-cors" tabindex="-1">Pitfall: CORS <a class="header-anchor" href="#pitfall-cors" aria-hidden="true">#</a></h2>
+<p>My first pitfall. When I first tried to exchange the authorization code from the frontend, I hit this error:</p>
+<pre><code>Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at the token endpoint
+</code></pre>
+<p>Browsers won't let you make requests to other domains from your JavaScript unless that domain explicitly allows it. And IndieAuth's token endpoint doesn't include the necessary CORS (Cross-Origin Resource Sharing) headers.</p>
+<p><strong>The solution?</strong> A server-side proxy. I created a Netlify function that handles the token exchange for us:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// netlify/functions/token-exchange.js</span>
+exports<span class="token punctuation">.</span><span class="token function-variable function">handler</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token parameter">event<span class="token punctuation">,</span> context</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> response <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token string">'https://auth.example.com/auth/token'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    <span class="token literal-property property">method</span><span class="token operator">:</span> <span class="token string">'POST'</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">headers</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token string-property property">'Content-Type'</span><span class="token operator">:</span> <span class="token string">'application/x-www-form-urlencoded'</span><span class="token punctuation">,</span>
+      <span class="token string-property property">'Accept'</span><span class="token operator">:</span> <span class="token string">'application/json'</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">body</span><span class="token operator">:</span> querystring<span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+      <span class="token literal-property property">grant_type</span><span class="token operator">:</span> <span class="token string">'authorization_code'</span><span class="token punctuation">,</span>
+      <span class="token literal-property property">code</span><span class="token operator">:</span> body<span class="token punctuation">.</span>code<span class="token punctuation">,</span>
+      <span class="token literal-property property">client_id</span><span class="token operator">:</span> body<span class="token punctuation">.</span>client_id<span class="token punctuation">,</span>
+      <span class="token literal-property property">redirect_uri</span><span class="token operator">:</span> body<span class="token punctuation">.</span>redirect_uri<span class="token punctuation">,</span>
+      <span class="token literal-property property">code_verifier</span><span class="token operator">:</span> body<span class="token punctuation">.</span>code_verifier
+    <span class="token punctuation">}</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  
+  <span class="token comment">// Return the response with proper CORS headers</span>
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    <span class="token literal-property property">statusCode</span><span class="token operator">:</span> <span class="token number">200</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">headers</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token string-property property">'Access-Control-Allow-Origin'</span><span class="token operator">:</span> <span class="token string">'*'</span><span class="token punctuation">,</span>
+      <span class="token string-property property">'Content-Type'</span><span class="token operator">:</span> <span class="token string">'application/json'</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">body</span><span class="token operator">:</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token keyword">await</span> response<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<h2 id="storing-comments-in-git" tabindex="-1">Storing Comments in Git <a class="header-anchor" href="#storing-comments-in-git" aria-hidden="true">#</a></h2>
+<p>The idea of storying the comments in the Git repository means:</p>
+<ul>
+<li>Comments are version controlled</li>
+<li>They survive site rebuilds</li>
+<li>We can edit them manually if needed</li>
+<li>They're backed up with our site code</li>
+</ul>
+<h3 id="the-comment-function" tabindex="-1">The Comment Function <a class="header-anchor" href="#the-comment-function" aria-hidden="true">#</a></h3>
+<p>The comment API function does a few things:</p>
+<ol>
+<li>Verifies the access token with IndieAuth</li>
+<li>Fetches existing comments from GitLab</li>
+<li>Adds the new comment</li>
+<li>Commits everything back to the repository</li>
+</ol>
+<p>Here's the core logic:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Fetch existing comments</span>
+<span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">fetchComments</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> response <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span>
+    <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://gitlab.com/api/v4/projects/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>projectId<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/repository/files/src%2F_data%2Fcomments.js/raw?ref=main</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+    <span class="token punctuation">{</span> <span class="token literal-property property">headers</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token string-property property">'Private-Token'</span><span class="token operator">:</span> gitlabToken <span class="token punctuation">}</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  
+  <span class="token keyword">const</span> content <span class="token operator">=</span> <span class="token keyword">await</span> response<span class="token punctuation">.</span><span class="token function">text</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> match <span class="token operator">=</span> content<span class="token punctuation">.</span><span class="token function">match</span><span class="token punctuation">(</span><span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">module\.exports = ({[\s\S]*});</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">parse</span><span class="token punctuation">(</span>match<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// Save comments back to GitLab</span>
+<span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">saveComments</span><span class="token punctuation">(</span><span class="token parameter">comments</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> fileContent <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">module.exports = </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span>comments<span class="token punctuation">,</span> <span class="token keyword">null</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">;</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+  
+  <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">https://gitlab.com/api/v4/projects/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>projectId<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/repository/commits</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token punctuation">{</span>
+    <span class="token literal-property property">method</span><span class="token operator">:</span> <span class="token string">'POST'</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">headers</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token string-property property">'Content-Type'</span><span class="token operator">:</span> <span class="token string">'application/json'</span><span class="token punctuation">,</span>
+      <span class="token string-property property">'Private-Token'</span><span class="token operator">:</span> gitlabToken
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">body</span><span class="token operator">:</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+      <span class="token literal-property property">branch</span><span class="token operator">:</span> <span class="token string">'main'</span><span class="token punctuation">,</span>
+      <span class="token literal-property property">commit_message</span><span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Update comments: </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span><span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toISOString</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span>
+      <span class="token literal-property property">actions</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">{</span>
+        <span class="token literal-property property">action</span><span class="token operator">:</span> <span class="token string">'update'</span><span class="token punctuation">,</span>
+        <span class="token literal-property property">file_path</span><span class="token operator">:</span> <span class="token string">'src/_data/comments.js'</span><span class="token punctuation">,</span>
+        <span class="token literal-property property">content</span><span class="token operator">:</span> fileContent
+      <span class="token punctuation">}</span><span class="token punctuation">]</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h2 id="the-build-process" tabindex="-1">The Build Process <a class="header-anchor" href="#the-build-process" aria-hidden="true">#</a></h2>
+<p>When someone posts a comment, it doesn't appear immediately because it's a static site generator. The site needs to rebuild.</p>
+<p>To handle this gracefully:</p>
+<ol>
+<li>Show a success message explaining what's happening</li>
+<li>Wait a few seconds for the build to start</li>
+<li>Refresh the page to show the new comment</li>
+</ol>
+<pre class="language-javascript"><code class="language-javascript"><span class="token function">showStatus</span><span class="token punctuation">(</span><span class="token string">'Comment posted successfully! The site is rebuilding now. Your comment will appear in a moment. This page will refresh automatically...'</span><span class="token punctuation">,</span> <span class="token string">'success'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token function">setTimeout</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token function">showStatus</span><span class="token punctuation">(</span><span class="token string">'Refreshing page to show your comment...'</span><span class="token punctuation">,</span> <span class="token string">'info'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">setTimeout</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    window<span class="token punctuation">.</span>location<span class="token punctuation">.</span><span class="token function">reload</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">2000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">3000</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<h2 id="pitfall-template-functions" tabindex="-1">Pitfall: Template Functions <a class="header-anchor" href="#pitfall-template-functions" aria-hidden="true">#</a></h2>
+<p>I tried to use <code>getenv()</code> in my Nunjucks template to check if we were in development:</p>
+<pre class="language-njk"><code class="language-njk"><span class="token delimiter punctuation">{%</span> <span class="token tag keyword">if</span> <span class="token function">getenv</span><span class="token punctuation">(</span><span class="token string">"NETLIFY_DEV"</span><span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token string">"true"</span> <span class="token operator">%</span><span class="token punctuation">}</span>
+<span class="token operator">&lt;</span>!<span class="token operator">-</span><span class="token operator">-</span> <span class="token variable">do</span> <span class="token variable">something</span> <span class="token variable">different</span> <span class="token keyword">for</span> <span class="token variable">dev</span> <span class="token operator">-</span><span class="token operator">-</span><span class="token operator">></span>
+<span class="token punctuation">{</span><span class="token operator">%</span> <span class="token variable">endif</span> <span class="token operator">%</span><span class="token punctuation">}</span></code></pre>
+<p>This results in a build error because Nunjucks doesn't have a <code>getenv()</code> function by default. The fix was to handle environment-specific logic in JavaScript instead of the template.</p>
+<h2 id="pitfall-date-formatting" tabindex="-1">Pitfall: Date Formatting <a class="header-anchor" href="#pitfall-date-formatting" aria-hidden="true">#</a></h2>
+<p>Comments are saved with <code>new Date().toISOString()</code> which gives us a string like &quot;2026-01-07T16:57:00.000Z&quot;. But the <code>readableDate</code> filter expected a JavaScript Date object.</p>
+<p>The fix? Update the filter to handle both:</p>
+<pre class="language-javascript"><code class="language-javascript">eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"readableDate"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">dateObj</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token keyword">typeof</span> dateObj <span class="token operator">===</span> <span class="token string">'string'</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> DateTime<span class="token punctuation">.</span><span class="token function">fromISO</span><span class="token punctuation">(</span>dateObj<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">zone</span><span class="token operator">:</span> <span class="token string">"America/Edmonton"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toFormat</span><span class="token punctuation">(</span><span class="token string">"MMMM d, yyyy 'at' h:mm a"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">return</span> DateTime<span class="token punctuation">.</span><span class="token function">fromJSDate</span><span class="token punctuation">(</span>dateObj<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">zone</span><span class="token operator">:</span> <span class="token string">"America/Edmonton"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toFormat</span><span class="token punctuation">(</span><span class="token string">"MMMM d, yyyy 'at' h:mm a"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<hr>
+<p>After figuring out everything, I ended up with a comment form that respects users' privacy, using IndieAuth integration with PKCE security. Serverless functions handle both the auth and comments, which are stored and version-controlled in my repo, and the clear feedback after posting a comment helps with the UX.</p>
+<p>All the code for this comment system is open source in my <a href="https://gitlab.com/brennankbrown/brennan.day">GitLab repository</a>. Feel free to adapt it for your own site</p>
+<h2 id="future-implementations" tabindex="-1">Future Implementations <a class="header-anchor" href="#future-implementations" aria-hidden="true">#</a></h2>
+<p>Right now, the comment system is rather barebones. There are plenty of features that could be added in the future, such as replies and comment threading, the ability to edit/delete comments, email/webmention notifications, avatar fetching from websites, and anti-spam measures.</p>
+<h2 id="update-reply-threading" tabindex="-1">Update: Reply Threading <a class="header-anchor" href="#update-reply-threading" aria-hidden="true">#</a></h2>
+<p>Reply threading has since been implemented! Here's how each layer was changed:</p>
+<p><strong>Data:</strong> Comments stay in a flat array. Replies just add a <code>replyTo</code> field pointing to the parent's <code>id</code>:</p>
+<pre class="language-json"><code class="language-json"><span class="token punctuation">{</span>
+  <span class="token property">"id"</span><span class="token operator">:</span> <span class="token string">"abc123"</span><span class="token punctuation">,</span>
+  <span class="token property">"author"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"url"</span><span class="token operator">:</span> <span class="token string">"https://example.com"</span><span class="token punctuation">,</span> <span class="token property">"name"</span><span class="token operator">:</span> <span class="token string">"Someone"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token property">"content"</span><span class="token operator">:</span> <span class="token string">"Great post!"</span><span class="token punctuation">,</span>
+  <span class="token property">"published"</span><span class="token operator">:</span> <span class="token string">"2026-05-01T12:00:00.000Z"</span><span class="token punctuation">,</span>
+  <span class="token property">"replyTo"</span><span class="token operator">:</span> <span class="token string">"parentCommentId"</span>
+<span class="token punctuation">}</span></code></pre>
+<p><strong>Netlify function:</strong> Validates the parent exists, then conditionally includes <code>replyTo</code> on the new comment:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token keyword">const</span> <span class="token punctuation">{</span> content<span class="token punctuation">,</span> postUrl<span class="token punctuation">,</span> replyTo <span class="token punctuation">}</span> <span class="token operator">=</span> requestBody<span class="token punctuation">;</span>
+
+<span class="token keyword">if</span> <span class="token punctuation">(</span>replyTo<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> existingComments <span class="token operator">=</span> comments<span class="token punctuation">[</span>postUrl<span class="token punctuation">]</span> <span class="token operator">||</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> parentExists <span class="token operator">=</span> existingComments<span class="token punctuation">.</span><span class="token function">some</span><span class="token punctuation">(</span><span class="token parameter">c</span> <span class="token operator">=></span> c<span class="token punctuation">.</span>id <span class="token operator">===</span> replyTo<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>parentExists<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">{</span> <span class="token literal-property property">statusCode</span><span class="token operator">:</span> <span class="token number">400</span><span class="token punctuation">,</span> <span class="token literal-property property">body</span><span class="token operator">:</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">{</span> <span class="token literal-property property">error</span><span class="token operator">:</span> <span class="token string">'Parent comment not found'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">const</span> newComment <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">id</span><span class="token operator">:</span> crypto<span class="token punctuation">.</span><span class="token function">randomBytes</span><span class="token punctuation">(</span><span class="token number">16</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token string">'hex'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">author</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token operator">...</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">content</span><span class="token operator">:</span> content<span class="token punctuation">,</span>
+  <span class="token literal-property property">published</span><span class="token operator">:</span> <span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toISOString</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token operator">...</span><span class="token punctuation">(</span>replyTo <span class="token operator">?</span> <span class="token punctuation">{</span> replyTo <span class="token punctuation">}</span> <span class="token operator">:</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<p><strong>Template:</strong> Two passes over the same flat array — root comments first, then their replies nested inside:</p>
+<pre class="language-njk"><code class="language-njk"><span class="token delimiter punctuation">{%</span> <span class="token tag keyword">for</span> <span class="token variable">comment</span> <span class="token keyword">in</span> <span class="token variable">postComments</span> <span class="token operator">%</span><span class="token punctuation">}</span>
+<span class="token punctuation">{</span><span class="token operator">%</span> <span class="token keyword">if</span> <span class="token keyword">not</span> <span class="token variable">comment</span><span class="token punctuation">.</span><span class="token variable">replyTo</span> <span class="token operator">%</span><span class="token punctuation">}</span>
+<span class="token operator">&lt;</span><span class="token variable">article</span> <span class="token variable">class</span><span class="token operator">=</span><span class="token string">"comment"</span> <span class="token variable">id</span><span class="token operator">=</span><span class="token string">"comment-{{ comment.id }}"</span><span class="token operator">></span>
+  <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+  <span class="token operator">&lt;</span><span class="token variable">div</span> <span class="token variable">class</span><span class="token operator">=</span><span class="token string">"comment-replies"</span><span class="token operator">></span>
+    <span class="token punctuation">{</span><span class="token operator">%</span> <span class="token keyword">for</span> <span class="token variable">reply</span> <span class="token keyword">in</span> <span class="token variable">postComments</span> <span class="token operator">%</span><span class="token punctuation">}</span>
+    <span class="token punctuation">{</span><span class="token operator">%</span> <span class="token keyword">if</span> <span class="token variable">reply</span><span class="token punctuation">.</span><span class="token variable">replyTo</span> <span class="token operator">==</span> <span class="token variable">comment</span><span class="token punctuation">.</span><span class="token variable">id</span> <span class="token operator">%</span><span class="token punctuation">}</span>
+    <span class="token operator">&lt;</span><span class="token variable">article</span> <span class="token variable">class</span><span class="token operator">=</span><span class="token string">"comment comment-reply"</span><span class="token operator">></span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token operator">&lt;</span><span class="token operator">/</span><span class="token variable">article</span><span class="token operator">></span>
+    <span class="token punctuation">{</span><span class="token operator">%</span> <span class="token variable">endif</span> <span class="token operator">%</span><span class="token punctuation">}</span>
+    <span class="token punctuation">{</span><span class="token operator">%</span> <span class="token variable">endfor</span> <span class="token operator">%</span><span class="token punctuation">}</span>
+  <span class="token operator">&lt;</span><span class="token operator">/</span><span class="token variable">div</span><span class="token operator">></span>
+<span class="token operator">&lt;</span><span class="token operator">/</span><span class="token variable">article</span><span class="token operator">></span>
+<span class="token punctuation">{</span><span class="token operator">%</span> <span class="token variable">endif</span> <span class="token operator">%</span><span class="token punctuation">}</span>
+<span class="token punctuation">{</span><span class="token operator">%</span> <span class="token variable">endfor</span> <span class="token operator">%</span><span class="token punctuation">}</span></code></pre>
+<p><strong>Frontend:</strong> The reply form POSTs to the same endpoint with the <code>replyTo</code> id in the body:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token literal-property property">body</span><span class="token operator">:</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token literal-property property">content</span><span class="token operator">:</span> content<span class="token punctuation">,</span>
+  <span class="token literal-property property">postUrl</span><span class="token operator">:</span> postUrl<span class="token punctuation">,</span>
+  <span class="token literal-property property">replyTo</span><span class="token operator">:</span> replyToId
+<span class="token punctuation">}</span><span class="token punctuation">)</span></code></pre>
+<h2 id="join-the-indieweb" tabindex="-1">Join the IndieWeb <a class="header-anchor" href="#join-the-indieweb" aria-hidden="true">#</a></h2>
+<p>If this resonates with you, I encourage you to explore the <a href="https://indieweb.org/">IndieWeb</a> movement! It's about owning your content, connecting personal sites sites, and building a better web together. You can get started on <a href="https://home.omg.lol/referred-by/brennan">omg.lol</a>, <a href="https://neocities.org/()">NeoCities</a>, or from scratch with something like my <a href="https://github.com/brennanbrown/11ty-Indie-Web-Blog-Starter/tree/main">11ty IndieWeb starter</a>.</p>
+<h3 id="how-to-comment-here-with-your-own-site" tabindex="-1">How to Comment Here with Your Own Site <a class="header-anchor" href="#how-to-comment-here-with-your-own-site" aria-hidden="true">#</a></h3>
+<p>Want to leave a comment using your IndieAuth-enabled website? It's easy! Just:</p>
+<ol>
+<li>
+<p><strong>Set up IndieAuth on your site</strong>: Add the authorization and token endpoint links supplied by a current IndieAuth provider to your website's <code>&lt;head&gt;</code> (as shown earlier in this post). Depending on the provider, you may authenticate with a passkey, a password, or another method. <code>rel=&quot;me&quot;</code> links are still useful for identity verification across sites, but they are not sufficient by themselves for current IndieAuth.</p>
+</li>
+<li>
+<p><strong>Use your website URL</strong>: In the comment form below, simply enter your full website URL (e.g., <code>https://yoursite.com</code>) and click &quot;Sign In&quot;</p>
+</li>
+<li>
+<p><strong>Authenticate on your own domain</strong>: You'll be redirected to authenticate using your own website: no third-party accounts needed!</p>
+</li>
+</ol>
+<p>That's it! Once authenticated, you can post comments that are verified as coming from your domain. This is the beauty of IndieAuth: your website becomes your identity.</p>
+<p>Start small:</p>
+<ul>
+<li>Add IndieAuth to your site</li>
+<li>Set up webmentions</li>
+<li>Build your own comment system</li>
+<li>Join a webring, add some 88x31 badges!</li>
+</ul>
+<p>Every step toward owning your digital presence is a victory for the open web.</p>
+<h2 id="conclusion" tabindex="-1">Conclusion <a class="header-anchor" href="#conclusion" aria-hidden="true">#</a></h2>
+<p>Right now, I've simply added the ability for people to add comments, but this technology and solution open doors for a lot of different implementations that simply require imagination and curiosity.</p>
+<p>This is a bit of a moonshot project, but in the future, I would love to start an IndieWeb JAMstack literary journal or publication. I'm much more of a writer than I am a web developer (I got my degree in English instead of computer science, after all). And my favourite projects are the ones that are a hybrid of the humanities and sciences.</p>
+<p>I really love the idea of people being able to freely submit their work and to collaboratively workshop and share in a space that isn't Google Docs or another corporate-owned silo with heavy surveillance and data exploitation.</p>
+<p>I feel as though there's a lot of meat on this to chew on, like figuring out interesting ways to use handcoded HTML and CSS to make really interesting and creative zines.</p>
+<p>And I understand that there's a lot of friction with these solutions right now, simply because they are rather obscure and niche, and a lot of people prioritize convenience over their privacy and freedom. But we're luckily seeing a shift in culture in the trade-off of expediency for our personhood and identity.</p>
+<p>Maybe it's over-optimistic of me, and maybe I'm going to jinx it, but I truly feel that 2026 is going to be the year of the independent web. I feel as though there's a cascade and critical mass occurring of people who are going to discover that there are alternative, more ethical, and most importantly, more fun ways to use and create the Internet for all of us.</p>
+<p>The tools are here. The community is growing. The only thing missing is you. What will you build?</p>
+<h2 id="resources" tabindex="-1">Resources <a class="header-anchor" href="#resources" aria-hidden="true">#</a></h2>
+<ul>
+<li><a href="https://indieauth.net/">IndieAuth specification</a></li>
+<li><a href="https://indieweb.org/">IndieWeb community</a></li>
+<li><a href="https://www.11ty.dev/">Eleventy documentation</a></li>
+<li><a href="https://www.netlify.com/products/functions">Netlify Functions</a></li>
+</ul>
+<hr>
+<p><em>What do you think? Have you built your own comment system? What challenges did you face? Let me know in the comments below... oh wait, you can! Just use your website to sign in. 😊</em></p>
+
+  </div>
+  <footer class="post-footer">
+    
+      <div class="post-tags">
+        
+        
+          <a class="p-category tag" href="/tags/#indieweb">#indieweb</a>
+        
+          <a class="p-category tag" href="/tags/#indieauth">#indieauth</a>
+        
+          <a class="p-category tag" href="/tags/#netlify">#netlify</a>
+        
+          <a class="p-category tag" href="/tags/#serverless">#serverless</a>
+        
+          <a class="p-category tag" href="/tags/#tutorial">#tutorial</a>
+        
+      </div>
+    
+  </footer>
+</article>
+
+
+  
+
+
+  <section class="webmentions">
+    <h2>Webmentions</h2>
+    <p class="webmentions-empty">No webmentions yet. <a href="https://indieweb.org/Webmention" target="_blank" rel="noopener">Learn about webmentions</a></p>
+  </section>
+
+
+          </div>
+        </div>
+      </div>
+    
+  
+  
+
+<div style="display:none;"><svg class="icon-svg" viewBox="0 0 448 512"><use href="#fas-fa-rss" xlink:href="#fas-fa-rss"></use></svg><svg class="icon-svg" viewBox="0 0 512 512"><use href="#fab-fa-github" xlink:href="#fab-fa-github"></use></svg><svg class="icon-svg" viewBox="0 0 640 512"><use href="#fas-fa-scale-balanced" xlink:href="#fas-fa-scale-balanced"></use></svg></div>
+<footer class="site-footer" role="contentinfo">
+  <div class="site-footer-grid container">
+    <section class="site-footer-col" aria-label="About this site">
+      <h2 class="site-footer-heading">About</h2>
+      
+      <div class="h-card h-card--compact">
+  <img class="u-photo" src="/assets/images/author.jpg" alt="Moxie" width="48" height="48">
+    <div>
+      <p class="p-name">
+        <a class="u-url" href="https://example.com" rel="me">Moxie</a>
+      </p>
+      
+    </div>
+  </div>
+      <hr>
+      <p class="meta">how do you blog with boxing gloves on</p>
+      <p class="meta">
+        Built with
+        <a href="https://11ty.dev">Eleventy</a>,
+                            a
+        <a href="https://berryhouse.ca">Berry House</a>
+        project.
+      </p>
+    </section>
+    <nav class="site-footer-col" aria-label="Page links">
+      <h2 class="site-footer-heading">Pages</h2>
+      <ul class="site-footer-list">
+        
+          <li>
+            <a href="/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-house" xlink:href="#fas-fa-house"></use></svg>
+              
+              Home
+            </a>
+          </li>
+        
+          <li>
+            <a href="/posts/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-file-lines" xlink:href="#fas-fa-file-lines"></use></svg>
+              
+              Posts
+            </a>
+          </li>
+        
+          <li>
+            <a href="/about/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-user" xlink:href="#fas-fa-user"></use></svg>
+              
+              About
+            </a>
+          </li>
+        
+          <li>
+            <a href="/contact/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-envelope" xlink:href="#fas-fa-envelope"></use></svg>
+              
+              Contact
+            </a>
+          </li>
+        
+          <li>
+            <a href="/guestbook/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-book-open" xlink:href="#fas-fa-book-open"></use></svg>
+              
+              Guestbook
+            </a>
+          </li>
+        
+          <li>
+            <a href="/search/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-magnifying-glass" xlink:href="#fas-fa-magnifying-glass"></use></svg>
+              
+              Search
+            </a>
+          </li>
+        
+        <li>
+          <a href="/feed.xml">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-rss" xlink:href="#fas-fa-rss"></use></svg>
+            RSS</a>
+        </li>
+      </ul>
+    </nav>
+    <section class="site-footer-col" aria-label="Support and legal">
+      <h2 class="site-footer-heading">Support &amp; Legal</h2>
+      <ul class="site-footer-list">
+        <li>
+          <a href="https://github.com/brennanbrown/11ty-Indie-Web-Blog-Starter">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fab-fa-github" xlink:href="#fab-fa-github"></use></svg>
+            Source</a>
+        </li>
+        <li>
+          <a href="https://www.gnu.org/licenses/agpl-3.0.html">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-scale-balanced" xlink:href="#fas-fa-scale-balanced"></use></svg>
+            AGPL-3.0-or-later</a>
+        </li>
+        
+      </ul>
+    </section>
+  </div>
+  <div class="site-footer-copyright container">
+    <p class="meta">
+     <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript" src="https://counter.websiteout.com/js/7/0/10/0"></script>
+
+</p><p style="font-size: 10px;">© 2026 Moxie S. G. gotmox.fyi is powered by my pals over at <a href="https://moxie.sprout.spot/"> Sprout</a>, the only social media website.</p>
+    <p></p>
+  </div>
+</footer>
+  <svg style="display: none;"><symbol data-prefix="fas" data-icon="rss" class="svg-inline--fa fa-rss" role="img" viewBox="0 0 448 512" aria-hidden="true" id="fas-fa-rss"><path fill="currentColor" d="M0 64c0-17.7 14.3-32 32-32 229.8 0 416 186.2 416 416 0 17.7-14.3 32-32 32s-32-14.3-32-32C384 253.6 226.4 96 32 96 14.3 96 0 81.7 0 64zM0 416a64 64 0 1 1 128 0 64 64 0 1 1 -128 0zM32 160c159.1 0 288 128.9 288 288 0 17.7-14.3 32-32 32s-32-14.3-32-32c0-123.7-100.3-224-224-224-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></symbol></svg>
+<svg style="display: none;"><symbol data-prefix="fab" data-icon="github" class="svg-inline--fa fa-github" role="img" viewBox="0 0 512 512" aria-hidden="true" id="fab-fa-github"><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5l0 52C323 491.5 335.5 500 350.5 494 441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5l0-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21z"></path></symbol></svg>
+<svg style="display: none;"><symbol data-prefix="fas" data-icon="scale-balanced" class="svg-inline--fa fa-scale-balanced" role="img" viewBox="0 0 640 512" aria-hidden="true" id="fas-fa-scale-balanced"><path fill="currentColor" d="M384 32l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L398.4 96c-5.2 25.8-22.9 47.1-46.4 57.3l0 294.7 160 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-384 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l160 0 0-294.7c-23.5-10.3-41.2-31.6-46.4-57.3L128 96c-17.7 0-32-14.3-32-32s14.3-32 32-32l128 0c14.6-19.4 37.8-32 64-32s49.4 12.6 64 32zm55.6 288L584.4 320 512 195.8 439.6 320zM512 416c-62.9 0-115.2-34-126-78.9-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9zM126.8 195.8L54.4 320 199.3 320 126.8 195.8zM.9 337.1c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9S11.7 382 .9 337.1z"></path></symbol></svg>
+</body>
+</html>

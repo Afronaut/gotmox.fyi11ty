@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customizing Your Site&#39;s Design | You Got Moxie</title>
+<meta name="description" content="You Got Moxie is an advice website where I decide what you should do.">
+<link rel="canonical" href="https://gotmox.fyi/customizing-your-sites-design/">
+<link rel="icon" type="image/jpg" href="https://moxie.sproutling.site/ygmlogo.jpg">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Customizing Your Site&#39;s Design">
+<meta property="og:description" content="You Got Moxie is an advice website where I decide what you should do.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gotmox.fyi/customizing-your-sites-design/">
+<meta property="og:image" content="https://gotmox.fyi/assets/images/og-default.png">
+
+
+
+<!-- IndieWeb discovery -->
+<link rel="webmention" href="https://webmention.io/example.com/webmention">
+
+<!-- Feeds -->
+
+  
+    <link rel="alternate" type="application/rss+xml" title="You Got Moxie" href="https://gotmox.fyi/feed.xml">
+  
+  
+    <link rel="alternate" type="application/json" title="You Got Moxie" href="https://gotmox.fyi/feed.json">
+  
+
+
+<!-- CSS -->
+<link rel="stylesheet" href="/assets/css/vendor/chota.css?v=064200be">
+<link rel="stylesheet" href="/assets/css/01-variables.css">
+<link rel="stylesheet" href="/assets/css/02-typography.css?v=45a41dcb">
+<link rel="stylesheet" href="/assets/css/03-icons.css">
+<link rel="stylesheet" href="/assets/css/04-accessibility.css?v=c7b88892">
+<link rel="stylesheet" href="/assets/css/05-layout.css?v=5071a024">
+<link rel="stylesheet" href="/assets/css/06-header.css?v=30bd9772">
+<link rel="stylesheet" href="/assets/css/08-h-card.css">
+<link rel="stylesheet" href="/assets/css/09-posts.css?v=3b0f1fdf">
+<link rel="stylesheet" href="/assets/css/10-archive.css?v=e214dcbe">
+<link rel="stylesheet" href="/assets/css/11-webmentions.css?v=150d94de">
+<link rel="stylesheet" href="/assets/css/12-footer.css?v=5ddf6a3a">
+<link rel="stylesheet" href="/assets/css/14-progressive-enhancement.css?v=d99df660">
+<link rel="stylesheet" href="/assets/css/15-pagefind.css?v=5eb46d85">
+<link rel="stylesheet" href="/assets/css/syntax-highlighting.css?v=829510fb">
+
+<!-- JavaScript -->
+
+
+
+  
+    <link rel="me" href="mailto:moxie@gotmox.fyi">
+  
+    <link rel="me" href="https://github.com/youruser">
+  
+
+
+</head>
+<body>
+  <script>document.documentElement.classList.remove('no-js');</script>
+  
+<header class="site-header" role="banner">
+  <div class="site-header-inner container">
+<div class="flat-row"><a href="/"><img src="https://moxie.sproutling.site/ygmlogo.jpg"></a><a href="/search/"><img src="https://moxie.sproutling.site/smp.jpg"></a></div>
+<p> You Got Moxie is an advice website where I decide what you should do. </p>
+<nav> <a href="/"> Home</a>
+  <a href="/about/"> About</a>
+  <a href="https://ko-fi.com/yougotmoxie"> Ko-Fi</a> 
+  <a href="/feed.xml">RSS</a> </nav>
+<p>Get Moxie <a href="mailto:moxie@gotmox.fyi">by sending an email here</a>! (moxie.gotmox.fyi)</p>
+
+</div></header>
+  <main>
+      <div class="container">
+        <article class="h-entry page">
+  <header>
+    <h1 class="p-name">Customizing Your Site&#39;s Design</h1>
+  </header>
+  <div class="e-content">
+    <p>The IndieWeb 11ty Starter uses a minimal design with chota.css as the base framework. This guide shows you how to transform that minimal foundation into a design that's uniquely yours.</p>
+<p>For the basic setup steps (deleting demo content, updating configuration, deployment), see <a href="/posts/forking-the-starter/">A Guide to Forking this Starter</a>.</p>
+<h2 id="colour-palette-via-site-js" tabindex="-1">Colour Palette via <code>site.js</code> <a class="header-anchor" href="#colour-palette-via-site-js" aria-hidden="true">#</a></h2>
+<p>The IndieWeb 11ty Starter now centralizes all design tokens in <code>src/_data/site.js</code>. This is the single source of truth for your site's appearance - edit the <code>theme</code> section to customise colours:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token literal-property property">theme</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">light</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token literal-property property">bg</span><span class="token operator">:</span> <span class="token string">"#ffffff"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">bgSecondary</span><span class="token operator">:</span> <span class="token string">"#f4f4f5"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">font</span><span class="token operator">:</span> <span class="token string">"#18181b"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">primary</span><span class="token operator">:</span> <span class="token string">"#3563e9"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">lightGrey</span><span class="token operator">:</span> <span class="token string">"#e4e4e7"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">grey</span><span class="token operator">:</span> <span class="token string">"#a1a1aa"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">darkGrey</span><span class="token operator">:</span> <span class="token string">"#52525b"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">error</span><span class="token operator">:</span> <span class="token string">"#dc2626"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">success</span><span class="token operator">:</span> <span class="token string">"#16a34a"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">linkVisited</span><span class="token operator">:</span> <span class="token string">"#7c5cbf"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">linkHover</span><span class="token operator">:</span> <span class="token string">"#1d4ed8"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">dark</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token literal-property property">bg</span><span class="token operator">:</span> <span class="token string">"#18181b"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">bgSecondary</span><span class="token operator">:</span> <span class="token string">"#27272a"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">font</span><span class="token operator">:</span> <span class="token string">"#f4f4f5"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">primary</span><span class="token operator">:</span> <span class="token string">"#6d8cf0"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">lightGrey</span><span class="token operator">:</span> <span class="token string">"#3f3f46"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">grey</span><span class="token operator">:</span> <span class="token string">"#52525b"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">darkGrey</span><span class="token operator">:</span> <span class="token string">"#a1a1aa"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">error</span><span class="token operator">:</span> <span class="token string">"#f87171"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">success</span><span class="token operator">:</span> <span class="token string">"#4ade80"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">linkVisited</span><span class="token operator">:</span> <span class="token string">"#a68df0"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">linkHover</span><span class="token operator">:</span> <span class="token string">"#93b4ff"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+<p>The CSS file <code>src/assets/css/01-variables.css.njk</code> is a Nunjucks template that automatically references these values. When you build the site, Eleventy processes the template and generates the final CSS with your colours from <code>site.js</code>.</p>
+<h3 id="colour-palette-ideas" tabindex="-1">Colour Palette Ideas <a class="header-anchor" href="#colour-palette-ideas" aria-hidden="true">#</a></h3>
+<ul>
+<li><strong>Warm &amp; cozy</strong>: Earth tones (browns, oranges, creams)</li>
+<li><strong>Cool &amp; minimal</strong>: Blues, grays, whites</li>
+<li><strong>Bold &amp; vibrant</strong>: Bright primaries with high contrast</li>
+<li><strong>Dark mode</strong>: Dark backgrounds with light text</li>
+<li><strong>Pastel</strong>: Soft, muted colours for a gentle feel</li>
+<li><strong>Monochrome</strong>: Single colour with varying shades</li>
+</ul>
+<h3 id="tools-for-generating-palettes" tabindex="-1">Tools for Generating Palettes <a class="header-anchor" href="#tools-for-generating-palettes" aria-hidden="true">#</a></h3>
+<ul>
+<li><a href="https://coolors.co/">Coolors.co</a> - Quick palette generation</li>
+<li><a href="https://color.adobe.com/">Adobe Color</a> - Professional color tools</li>
+<li><a href="https://colorhunt.co/">Color Hunt</a> - Community-curated palettes</li>
+</ul>
+<h2 id="typography" tabindex="-1">Typography <a class="header-anchor" href="#typography" aria-hidden="true">#</a></h2>
+<p>The starter uses system font stacks by default for performance. You can customize fonts while keeping the performance benefits.</p>
+<h3 id="keep-system-fonts-recommended" tabindex="-1">Keep System Fonts (Recommended) <a class="header-anchor" href="#keep-system-fonts-recommended" aria-hidden="true">#</a></h3>
+<p>Update the font stacks in <code>src/_data/site.js</code>:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token literal-property property">fonts</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">body</span><span class="token operator">:</span> <span class="token string">"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">heading</span><span class="token operator">:</span> <span class="token string">"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">monospace</span><span class="token operator">:</span> <span class="token string">"ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace"</span>
+<span class="token punctuation">}</span></code></pre>
+<h3 id="add-google-fonts" tabindex="-1">Add Google Fonts <a class="header-anchor" href="#add-google-fonts" aria-hidden="true">#</a></h3>
+<p>If you want specific fonts, here's how to add them:</p>
+<h4 id="1-add-the-google-fonts-link" tabindex="-1">1. Add the Google Fonts Link <a class="header-anchor" href="#1-add-the-google-fonts-link" aria-hidden="true">#</a></h4>
+<p>Add this to <code>src/_includes/partials/head.njk</code>:</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>preconnect<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://fonts.googleapis.com<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>preconnect<span class="token punctuation">"</span></span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://fonts.gstatic.com<span class="token punctuation">"</span></span> <span class="token attr-name">crossorigin</span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>link</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;display=swap<span class="token punctuation">"</span></span> <span class="token attr-name">rel</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>stylesheet<span class="token punctuation">"</span></span><span class="token punctuation">></span></span></code></pre>
+<h4 id="2-update-site-configuration" tabindex="-1">2. Update Site Configuration <a class="header-anchor" href="#2-update-site-configuration" aria-hidden="true">#</a></h4>
+<p>Update <code>src/_data/site.js</code>:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token literal-property property">fonts</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">body</span><span class="token operator">:</span> <span class="token string">'"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">heading</span><span class="token operator">:</span> <span class="token string">'"Merriweather", Georgia, serif'</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">monospace</span><span class="token operator">:</span> <span class="token string">'"JetBrains Mono", "Fira Code", ui-monospace, monospace'</span>
+<span class="token punctuation">}</span></code></pre>
+<p>The CSS will automatically pick up these changes on the next build.</p>
+<h3 id="font-pairing-ideas" tabindex="-1">Font Pairing Ideas <a class="header-anchor" href="#font-pairing-ideas" aria-hidden="true">#</a></h3>
+<ul>
+<li><strong>Modern clean</strong>: Inter + Space Grotesk + JetBrains Mono</li>
+<li><strong>Classic editorial</strong>: Merriweather + Open Sans + Fira Code</li>
+<li><strong>Tech minimal</strong>: Inter + JetBrains Mono + JetBrains Mono</li>
+<li><strong>Playful</strong>: Poppins + Nunito + Fira Code</li>
+<li><strong>Elegant</strong>: Playfair Display + Lato + IBM Plex Mono</li>
+</ul>
+<h2 id="visual-interest-and-layout" tabindex="-1">Visual Interest &amp; Layout <a class="header-anchor" href="#visual-interest-and-layout" aria-hidden="true">#</a></h2>
+<p>Make your site stand out with these design elements.</p>
+<h3 id="hero-section" tabindex="-1">Hero Section <a class="header-anchor" href="#hero-section" aria-hidden="true">#</a></h3>
+<p>Customize your homepage hero in <code>src/index.njk</code> or create a custom hero component:</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>header</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hero<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h1</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hero-title<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>Welcome to My Site<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h1</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>p</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hero-subtitle<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>A personal space on the web<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>p</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>hero-actions<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>/posts/<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>Read Posts<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">></span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>a</span> <span class="token attr-name">href</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>/about/<span class="token punctuation">"</span></span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>button button-outline<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>About Me<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>a</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>header</span><span class="token punctuation">></span></span></code></pre>
+<p>Add hero styling in <code>src/assets/css/13-hero.css</code>:</p>
+<pre class="language-css"><code class="language-css"><span class="token selector">.hero</span> <span class="token punctuation">{</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 4rem 1rem<span class="token punctuation">;</span>
+  <span class="token property">text-align</span><span class="token punctuation">:</span> center<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>135deg<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-primary<span class="token punctuation">)</span> 0%<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-secondary<span class="token punctuation">)</span> 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> white<span class="token punctuation">;</span>
+  <span class="token property">margin-bottom</span><span class="token punctuation">:</span> 2rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.hero-title</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 2.5rem<span class="token punctuation">;</span>
+  <span class="token property">margin-bottom</span><span class="token punctuation">:</span> 1rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.hero-subtitle</span> <span class="token punctuation">{</span>
+  <span class="token property">font-size</span><span class="token punctuation">:</span> 1.25rem<span class="token punctuation">;</span>
+  <span class="token property">opacity</span><span class="token punctuation">:</span> 0.9<span class="token punctuation">;</span>
+  <span class="token property">margin-bottom</span><span class="token punctuation">:</span> 2rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h3 id="card-styles" tabindex="-1">Card Styles <a class="header-anchor" href="#card-styles" aria-hidden="true">#</a></h3>
+<p>Enhance post cards with custom shadows, borders, or hover effects:</p>
+<pre class="language-css"><code class="language-css"><span class="token selector">.post-card</span> <span class="token punctuation">{</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> 1px solid <span class="token function">var</span><span class="token punctuation">(</span>--color-border<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 8px<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 1.5rem<span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> transform 0.2s<span class="token punctuation">,</span> box-shadow 0.2s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.post-card:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateY</span><span class="token punctuation">(</span>-4px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">box-shadow</span><span class="token punctuation">:</span> 0 8px 16px <span class="token function">rgba</span><span class="token punctuation">(</span>0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0<span class="token punctuation">,</span> 0.1<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h3 id="custom-borders-and-dividers" tabindex="-1">Custom Borders &amp; Dividers <a class="header-anchor" href="#custom-borders-and-dividers" aria-hidden="true">#</a></h3>
+<p>Add personality with custom border styles:</p>
+<pre class="language-css"><code class="language-css"><span class="token comment">/* Dashed borders for a playful look */</span>
+<span class="token selector">.decorative-border</span> <span class="token punctuation">{</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> 2px dashed <span class="token function">var</span><span class="token punctuation">(</span>--color-accent<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 12px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Gradient borders */</span>
+<span class="token selector">.gradient-border</span> <span class="token punctuation">{</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> 2px solid<span class="token punctuation">;</span>
+  <span class="token property">border-image</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>45deg<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-primary<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-accent<span class="token punctuation">)</span><span class="token punctuation">)</span> 1<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Custom dividers */</span>
+<span class="token selector">hr.custom-divider</span> <span class="token punctuation">{</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 2px<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>90deg<span class="token punctuation">,</span> transparent<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-primary<span class="token punctuation">)</span><span class="token punctuation">,</span> transparent<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 3rem 0<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h3 id="background-patterns" tabindex="-1">Background Patterns <a class="header-anchor" href="#background-patterns" aria-hidden="true">#</a></h3>
+<p>Add subtle patterns or textures:</p>
+<pre class="language-css"><code class="language-css"><span class="token selector">body</span> <span class="token punctuation">{</span>
+  <span class="token property">background-color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-bg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">background-image</span><span class="token punctuation">:</span> <span class="token function">radial-gradient</span><span class="token punctuation">(</span><span class="token function">var</span><span class="token punctuation">(</span>--color-border-light<span class="token punctuation">)</span> 1px<span class="token punctuation">,</span> transparent 1px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">background-size</span><span class="token punctuation">:</span> 20px 20px<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Or a gradient background */</span>
+<span class="token selector">body</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">linear-gradient</span><span class="token punctuation">(</span>180deg<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-bg<span class="token punctuation">)</span> 0%<span class="token punctuation">,</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-bg-alt<span class="token punctuation">)</span> 100%<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h3 id="button-styles" tabindex="-1">Button Styles <a class="header-anchor" href="#button-styles" aria-hidden="true">#</a></h3>
+<p>Create distinctive buttons:</p>
+<pre class="language-css"><code class="language-css"><span class="token selector">.button</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-primary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> white<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 0.75rem 1.5rem<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 6px<span class="token punctuation">;</span>
+  <span class="token property">font-weight</span><span class="token punctuation">:</span> 600<span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> all 0.2s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.button:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-link-hover<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateY</span><span class="token punctuation">(</span>-2px<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.button-outline</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> transparent<span class="token punctuation">;</span>
+  <span class="token property">border</span><span class="token punctuation">:</span> 2px solid <span class="token function">var</span><span class="token punctuation">(</span>--color-primary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-primary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.button-outline:hover</span> <span class="token punctuation">{</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-primary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">color</span><span class="token punctuation">:</span> white<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h2 id="layout-customization" tabindex="-1">Layout Customization <a class="header-anchor" href="#layout-customization" aria-hidden="true">#</a></h2>
+<h3 id="container-width" tabindex="-1">Container Width <a class="header-anchor" href="#container-width" aria-hidden="true">#</a></h3>
+<p>Adjust the max-width in your CSS:</p>
+<pre class="language-css"><code class="language-css"><span class="token selector">.container</span> <span class="token punctuation">{</span>
+  <span class="token property">max-width</span><span class="token punctuation">:</span> 1200px<span class="token punctuation">;</span> <span class="token comment">/* Wider layout */</span>
+  <span class="token property">margin</span><span class="token punctuation">:</span> 0 auto<span class="token punctuation">;</span>
+  <span class="token property">padding</span><span class="token punctuation">:</span> 0 1rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h3 id="sidebar-position" tabindex="-1">Sidebar Position <a class="header-anchor" href="#sidebar-position" aria-hidden="true">#</a></h3>
+<p>Move the sidebar from right to left in <code>src/_includes/layouts/base.njk</code>:</p>
+<pre class="language-html"><code class="language-html"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>div</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>layout<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>aside</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>sidebar<span class="token punctuation">"</span></span><span class="token punctuation">></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>aside</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>main</span> <span class="token attr-name">class</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>content<span class="token punctuation">"</span></span><span class="token punctuation">></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>main</span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">></span></span></code></pre>
+<pre class="language-css"><code class="language-css"><span class="token selector">.layout</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">grid-template-columns</span><span class="token punctuation">:</span> 300px 1fr<span class="token punctuation">;</span> <span class="token comment">/* Sidebar on left */</span>
+  <span class="token property">gap</span><span class="token punctuation">:</span> 2rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h3 id="post-layout" tabindex="-1">Post Layout <a class="header-anchor" href="#post-layout" aria-hidden="true">#</a></h3>
+<p>Experiment with different post layouts:</p>
+<pre class="language-css"><code class="language-css"><span class="token comment">/* Full-width featured images */</span>
+<span class="token selector">.post-featured-image</span> <span class="token punctuation">{</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 400px<span class="token punctuation">;</span>
+  <span class="token property">object-fit</span><span class="token punctuation">:</span> cover<span class="token punctuation">;</span>
+  <span class="token property">border-radius</span><span class="token punctuation">:</span> 8px<span class="token punctuation">;</span>
+  <span class="token property">margin-bottom</span><span class="token punctuation">:</span> 2rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Two-column layout for post lists */</span>
+<span class="token selector">.posts-grid</span> <span class="token punctuation">{</span>
+  <span class="token property">display</span><span class="token punctuation">:</span> grid<span class="token punctuation">;</span>
+  <span class="token property">grid-template-columns</span><span class="token punctuation">:</span> <span class="token function">repeat</span><span class="token punctuation">(</span>auto-fit<span class="token punctuation">,</span> <span class="token function">minmax</span><span class="token punctuation">(</span>300px<span class="token punctuation">,</span> 1fr<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">gap</span><span class="token punctuation">:</span> 2rem<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h2 id="dark-mode-enhancements" tabindex="-1">Dark Mode Enhancements <a class="header-anchor" href="#dark-mode-enhancements" aria-hidden="true">#</a></h2>
+<p>The starter includes basic dark mode support. Customise dark mode colours in the <code>theme.dark</code> section of <code>src/_data/site.js</code>:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token literal-property property">theme</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">dark</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token literal-property property">bg</span><span class="token operator">:</span> <span class="token string">"#1a1a1a"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">bgSecondary</span><span class="token operator">:</span> <span class="token string">"#2d2d2d"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">font</span><span class="token operator">:</span> <span class="token string">"#e0e0e0"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">primary</span><span class="token operator">:</span> <span class="token string">"#6d8cf0"</span><span class="token punctuation">,</span>
+    <span class="token comment">// ... more colors</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre>
+<p>For custom dark mode CSS beyond the colour palette (like the hero background example), you can still add styles in <code>src/assets/css/01-variables.css.njk</code> within the <code>@media (prefers-color-scheme: dark)</code> block.</p>
+<h2 id="animation-and-micro-interactions" tabindex="-1">Animation &amp; Micro-interactions <a class="header-anchor" href="#animation-and-micro-interactions" aria-hidden="true">#</a></h2>
+<p>Add animations for polish:</p>
+<pre class="language-css"><code class="language-css"><span class="token comment">/* Smooth fade-in for content */</span>
+<span class="token atrule"><span class="token rule">@keyframes</span> fadeIn</span> <span class="token punctuation">{</span>
+  <span class="token selector">from</span> <span class="token punctuation">{</span> <span class="token property">opacity</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span> <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateY</span><span class="token punctuation">(</span>10px<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token punctuation">}</span>
+  <span class="token selector">to</span> <span class="token punctuation">{</span> <span class="token property">opacity</span><span class="token punctuation">:</span> 1<span class="token punctuation">;</span> <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">translateY</span><span class="token punctuation">(</span>0<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">.post-card</span> <span class="token punctuation">{</span>
+  <span class="token property">animation</span><span class="token punctuation">:</span> fadeIn 0.5s ease-out<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* Link hover effects */</span>
+<span class="token selector">a</span> <span class="token punctuation">{</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> relative<span class="token punctuation">;</span>
+  <span class="token property">text-decoration</span><span class="token punctuation">:</span> none<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">a::after</span> <span class="token punctuation">{</span>
+  <span class="token property">content</span><span class="token punctuation">:</span> <span class="token string">''</span><span class="token punctuation">;</span>
+  <span class="token property">position</span><span class="token punctuation">:</span> absolute<span class="token punctuation">;</span>
+  <span class="token property">width</span><span class="token punctuation">:</span> 100%<span class="token punctuation">;</span>
+  <span class="token property">height</span><span class="token punctuation">:</span> 2px<span class="token punctuation">;</span>
+  <span class="token property">bottom</span><span class="token punctuation">:</span> -2px<span class="token punctuation">;</span>
+  <span class="token property">left</span><span class="token punctuation">:</span> 0<span class="token punctuation">;</span>
+  <span class="token property">background</span><span class="token punctuation">:</span> <span class="token function">var</span><span class="token punctuation">(</span>--color-primary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scaleX</span><span class="token punctuation">(</span>0<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token property">transition</span><span class="token punctuation">:</span> transform 0.2s<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token selector">a:hover::after</span> <span class="token punctuation">{</span>
+  <span class="token property">transform</span><span class="token punctuation">:</span> <span class="token function">scaleX</span><span class="token punctuation">(</span>1<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<h2 id="design-inspiration" tabindex="-1">Design Inspiration <a class="header-anchor" href="#design-inspiration" aria-hidden="true">#</a></h2>
+<p>Looking for design ideas? Check out these resources:</p>
+<ul>
+<li><strong><a href="https://brutalistwebsites.com/">Brutalist Websites</a></strong> - Bold, unconventional designs</li>
+<li><strong><a href="https://www.awwwards.com/">Awwwards</a></strong> - Award-winning web design</li>
+<li><strong><a href="https://www.siteinspire.com/">SiteInspire</a></strong> - Web design inspiration</li>
+<li><strong><a href="https://dribbble.com/">Dribbble</a></strong> - UI/UX design inspiration</li>
+<li><strong><a href="https://indieweb.org/Examples">IndieWeb examples</a></strong> - Real IndieWeb sites</li>
+</ul>
+<h2 id="the-iterative-approach" tabindex="-1">The Iterative Approach <a class="header-anchor" href="#the-iterative-approach" aria-hidden="true">#</a></h2>
+<p>The key to good design is iteration:</p>
+<ol>
+<li><strong>Start simple</strong>: Change one thing at a time</li>
+<li><strong>Test frequently</strong>: Check how changes look across pages</li>
+<li><strong>Get feedback</strong>: Ask others what they think</li>
+<li><strong>Refine gradually</strong>: Polish your design over time</li>
+</ol>
+<p>Don't try to do everything at once. Pick one area (colours, typography, layout) and master it before moving to the next.</p>
+<h2 id="summary" tabindex="-1">Summary <a class="header-anchor" href="#summary" aria-hidden="true">#</a></h2>
+<p>Customizing your site's design is about making it feel like yours while keeping the solid foundation the starter provides. The main areas to focus on:</p>
+<ol>
+<li><strong>Colour palette</strong>: Define your brand through CSS variables</li>
+<li><strong>Typography</strong>: Choose fonts that reflect your style</li>
+<li><strong>Visual elements</strong>: Add personality with cards, borders, and patterns</li>
+<li><strong>Layout</strong>: Adjust spacing and positioning to suit your content</li>
+<li><strong>Dark mode</strong>: Ensure your design works in both light and dark</li>
+<li><strong>Micro-interactions</strong>: Add subtle animations for polish</li>
+</ol>
+<p>The starter is designed to be minimal and understandable, so don't be afraid to dive into the CSS and make it truly yours. The IndieWeb is about owning your space on the web: your design should reflect that.</p>
+
+  </div>
+</article>
+
+      </div>
+  </main>
+  
+  <div class="site-footer-copyright container">
+    <p class="meta">
+     <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript" src="https://counter.websiteout.com/js/7/0/10/0"></script>
+
+</p><p style="font-size: 10px;">© 2026 Moxie S. G. gotmox.fyi is powered by my pals over at <a href="https://moxie.sprout.spot/"> Sprout</a>, the only social media website.</p>
+    <p></p>
+  </div>
+
+  
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refactoring Eleventy Config Into Modules | You Got Moxie</title>
+<meta name="description" content="You Got Moxie is an advice website where I decide what you should do.">
+<link rel="canonical" href="https://example.com/posts/refactoring-eleventy-config/">
+<link rel="icon" type="image/jpg" href="https://moxie.sproutling.site/ygmlogo.jpg">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Refactoring Eleventy Config Into Modules">
+<meta property="og:description" content="You Got Moxie is an advice website where I decide what you should do.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/posts/refactoring-eleventy-config/">
+<meta property="og:image" content="https://example.com/assets/images/og-default.png">
+
+
+
+<!-- IndieWeb discovery -->
+<link rel="webmention" href="https://webmention.io/example.com/webmention">
+
+<!-- Feeds -->
+
+  
+    <link rel="alternate" type="application/rss+xml" title="You Got Moxie" href="https://example.com/feed.xml">
+  
+  
+    <link rel="alternate" type="application/json" title="You Got Moxie" href="https://example.com/feed.json">
+  
+
+
+<!-- CSS -->
+<link rel="stylesheet" href="/assets/css/vendor/chota.css?v=8966d488">
+<link rel="stylesheet" href="/assets/css/01-variables.css">
+<link rel="stylesheet" href="/assets/css/02-typography.css?v=738cde7e">
+<link rel="stylesheet" href="/assets/css/03-icons.css?v=ddf8d36d">
+<link rel="stylesheet" href="/assets/css/04-accessibility.css?v=c7b88892">
+<link rel="stylesheet" href="/assets/css/05-layout.css?v=94173b63">
+<link rel="stylesheet" href="/assets/css/06-header.css?v=a3a6a30f">
+<link rel="stylesheet" href="/assets/css/08-h-card.css?v=0bc0ca97">
+<link rel="stylesheet" href="/assets/css/09-posts.css?v=aa745ec8">
+<link rel="stylesheet" href="/assets/css/10-archive.css?v=e214dcbe">
+<link rel="stylesheet" href="/assets/css/11-webmentions.css?v=150d94de">
+<link rel="stylesheet" href="/assets/css/12-footer.css?v=22a52808">
+<link rel="stylesheet" href="/assets/css/14-progressive-enhancement.css?v=d99df660">
+<link rel="stylesheet" href="/assets/css/15-pagefind.css?v=5eb46d85">
+<link rel="stylesheet" href="/assets/css/syntax-highlighting.css?v=829510fb">
+
+<!-- JavaScript -->
+
+
+
+  
+    <link rel="me" href="mailto:moxie@gotmox.fyi">
+  
+    <link rel="me" href="https://github.com/youruser">
+  
+
+
+</head>
+<body>
+  <script>document.documentElement.classList.remove('no-js');</script>
+  
+<header class="site-header" role="banner">
+  <div class="site-header-inner container">
+<h1> <a href="/"><img src="https://moxie.sproutling.site/ygmlogo.jpg"></a></h1>
+<p> You Got Moxie is an advice website where I decide what you should do. </p>
+<p> <a href="/"> Home</a> <a href="/about/"> About</a> <a href="https://ko-fi.com/yougotmoxie"> Ko-Fi </a>   <a href="/feed.xml">
+            <a href="/feed.xml">RSS</a>
+<p>Get Moxie <a href="/cdn-cgi/l/email-protection#b2dfddcadbd7f2d5ddc6dfddca9cd4cbdb"> by sending an email here<a>! (<span class="__cf_email__" data-cfemail="98f5f7e0f1fdd8fff7ecf5f7e0b6fee1f1">[email&#160;protected]</span>) </a></a></p>
+
+</a></p></div></header>
+  <main>
+      <div class="container">
+        <article class="h-entry">
+  
+    <figure class="featured-image">
+      <img src="/assets/images/posts/refactoring-eleventy-config.jpg" alt="An impressionistic painting of a barefoot woman in a flowing white dress hanging laundry on a rooftop clothesline in a sunlit city. White sheets billow in the breeze around her, with one purple garment draped over the line. Warm afternoon light casts long shadows across the rooftop, while brick buildings and smokestacks fade into the hazy urban background." loading="lazy">
+      
+        <figcaption>'Sun and Wind on the Roof' by John Sloan, 1915. | <a href="https://commons.wikimedia.org/wiki/File:John_Sloan_-_Sun_And_Wind_On_The_Roof.jpg">Wikimedia Commons</a> (edited by the Author)</figcaption>
+      
+    </figure>
+  
+  <header class="post-header">
+    <h1 class="p-name post-title">Refactoring Eleventy Config Into Modules</h1>
+    <div class="post-meta">
+      <time class="dt-published" datetime="2026-05-15T00:00:00.000Z">May 15, 2026</time>
+      
+        <span class="separator">·</span>
+        <span class="post-type">Article by Moxie</span>
+      
+      <span class="separator">·</span>
+      <span class="post-stats">11 min read</span>
+      <span class="separator">·</span>
+      <span class="post-stats">2185 words</span>
+    </div>
+  </header>
+  <div class="e-content">
+    <p>As your Eleventy site grows, your configuration file can become unwieldy. What started as a clean 50-line config can grow to hundreds of lines as you add filters, shortcodes, collections, and plugins. Any time you want to touch a filter or tweak a collection, you're scrolling through a wall of code to find the right spot.</p>
+<p>This guide shows you how to decompose a monolithic Eleventy config into focused modules, fix lurking bugs in the process, and eliminate dead code. The goal is to improve structure without changing behavior for end-users.</p>
+<h2 id="the-before-state" tabindex="-1">The Before State <a class="header-anchor" href="#the-before-state" aria-hidden="true">#</a></h2>
+<p>Here's a rough sketch of what <code>.eleventy.js</code> looked like before:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// .eleventy.js was 866 lines, with everything in one place</span>
+<span class="token keyword">const</span> pluginRss <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"@11ty/eleventy-plugin-rss"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token comment">// ... 15 more require()s</span>
+
+module<span class="token punctuation">.</span><span class="token function-variable function">exports</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">eleventyConfig</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment">// Plugins</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addPlugin</span><span class="token punctuation">(</span>pluginRss<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token comment">// ...blah blah blah</span>
+
+  <span class="token comment">// ~30 filters, each defined inline</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"assetHash"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">assetPath</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span> <span class="token comment">/* 20 lines */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"readableDate"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">dateObj</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span> <span class="token comment">/* ... */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"getWebmentionsForUrl"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">webmentions<span class="token punctuation">,</span> url</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span> <span class="token comment">/* 30 lines */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token comment">// ...</span>
+
+  <span class="token comment">// Async shortcodes</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addAsyncShortcode</span><span class="token punctuation">(</span><span class="token string">"thumbnail"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter"><span class="token operator">...</span></span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token comment">/* 40 lines */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addShortcode</span><span class="token punctuation">(</span><span class="token string">"postGraph"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">postsCollection</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span> <span class="token comment">/* 80 lines + 110 lines of inline CSS */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Collections</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addCollection</span><span class="token punctuation">(</span><span class="token string">"posts"</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">collectionApi</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token comment">/* ... */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token comment">// ...</span>
+
+  <span class="token comment">// markdown-it setup with 6 plugins + custom link rewriting</span>
+  <span class="token keyword">const</span> markdownLibrary <span class="token operator">=</span> <span class="token function">markdownIt</span><span class="token punctuation">(</span><span class="token punctuation">{</span> <span class="token comment">/* ... */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>markdownItAnchor<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token comment">/* ... */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token comment">// ...</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">setLibrary</span><span class="token punctuation">(</span><span class="token string">"md"</span><span class="token punctuation">,</span> markdownLibrary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">{</span> <span class="token comment">/* config */</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<p>It worked great! Which was the problem, it was &quot;good enough&quot; for long enough that it just kept growing and growing.</p>
+<h2 id="the-plan-a-config-directory" tabindex="-1">The Plan: a <code>config/</code> Directory <a class="header-anchor" href="#the-plan-a-config-directory" aria-hidden="true">#</a></h2>
+<p>The split was straightforward. Everything in <code>.eleventy.js</code> fell naturally into four groups:</p>
+<ul>
+<li><strong>Filters</strong> — 30 custom Nunjucks filters for dates, content, webmentions, etc.</li>
+<li><strong>Shortcodes</strong> — <code>year</code>, <code>thumbnail</code>, and <code>postGraph</code></li>
+<li><strong>Collections</strong> — <code>posts</code>, <code>notes</code>, <code>pages</code>, and <code>tagList</code></li>
+<li><strong>Markdown</strong> — markdown-it with all its plugins and the custom link-rewriting rule</li>
+</ul>
+<p>Each group becomes its own file that exports a single function accepting <code>eleventyConfig</code>. The main file would just call the config scripts in order.</p>
+<h2 id="config-filters-js" tabindex="-1"><code>config/filters.js</code> <a class="header-anchor" href="#config-filters-js" aria-hidden="true">#</a></h2>
+<p>The filters module is the biggest one. It starts with all its own <code>require()</code> statements and a local cache map, then exports one function:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// config/filters.js</span>
+<span class="token keyword">const</span> <span class="token punctuation">{</span> DateTime <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"luxon"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> path <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"path"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> crypto <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"crypto"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> fs <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"fs"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token punctuation">{</span> execSync <span class="token punctuation">}</span> <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"child_process"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> commentsData <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"../src/_data/comments.js"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token constant">ROOT_DIR</span> <span class="token operator">=</span> path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span>__dirname<span class="token punctuation">,</span> <span class="token string">".."</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> _assetHashCache <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Map</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+module<span class="token punctuation">.</span><span class="token function-variable function">exports</span> <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">eleventyConfig</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"assetHash"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">assetPath</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>_assetHashCache<span class="token punctuation">.</span><span class="token function">has</span><span class="token punctuation">(</span>assetPath<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> _assetHashCache<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>assetPath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token comment">// ... hash computation</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"readableDate"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">dateObj</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> DateTime<span class="token punctuation">.</span><span class="token function">fromJSDate</span><span class="token punctuation">(</span>dateObj<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">zone</span><span class="token operator">:</span> <span class="token string">"utc"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">toFormat</span><span class="token punctuation">(</span><span class="token string">"dd LLLL yyyy"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// ... all 30 filters</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<p>One important detail: the filters in <code>.eleventy.js</code> must be registered <em>after</em> the plugins, because some of them override defaults set by the RSS plugin (the date filters in particular). The module call order in the orchestrator preserves this.</p>
+<h2 id="config-shortcodes-js" tabindex="-1"><code>config/shortcodes.js</code> <a class="header-anchor" href="#config-shortcodes-js" aria-hidden="true">#</a></h2>
+<p>The shortcodes module had a pre-existing problem I fixed while moving things, it turned out I never moved the embedded 110 lines of CSS from the <code>postGraph</code> shortcode to my stylesheets. Whoops!</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: CSS string injected into every page render</span>
+eleventyConfig<span class="token punctuation">.</span><span class="token function">addShortcode</span><span class="token punctuation">(</span><span class="token string">"postGraph"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">postsCollection</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> styleSheet <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">&lt;style>
+    .epg { color: var(--text); margin: 20px 0; }
+    .epg__squares { display: grid; grid-template-rows: repeat(7, 1fr); ... }
+    .epg__squares > :nth-child(7n + 1) .epg__hasPost { background: var(--nav-red); }
+    /* ... 100 more lines ... */
+  &lt;/style></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> styleSheet <span class="token operator">+</span> <span class="token function">buildGraphHTML</span><span class="token punctuation">(</span>postsCollection<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>The fix was to move all of that into <code>08-features.css</code> and have the shortcode return only HTML:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// After: shortcode only builds HTML, CSS lives in the stylesheet</span>
+module<span class="token punctuation">.</span><span class="token function-variable function">exports</span> <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">eleventyConfig</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addShortcode</span><span class="token punctuation">(</span><span class="token string">"postGraph"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">postsCollection</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token comment">// HTML-only output, no inline &lt;style></span>
+    <span class="token keyword">return</span> <span class="token function">buildGraphHTML</span><span class="token punctuation">(</span>postsCollection<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addAsyncShortcode</span><span class="token punctuation">(</span><span class="token string">"thumbnail"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token keyword">function</span><span class="token punctuation">(</span>
+    imagePath<span class="token punctuation">,</span> alt<span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">400</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">225</span><span class="token punctuation">,</span> loading <span class="token operator">=</span> <span class="token string">"lazy"</span><span class="token punctuation">,</span> fetchpriority <span class="token operator">=</span> <span class="token string">""</span>
+  <span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// @11ty/eleventy-img handles WebP conversion and srcset generation</span>
+    <span class="token keyword">const</span> metadata <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">Image</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+      <span class="token literal-property property">widths</span><span class="token operator">:</span> <span class="token punctuation">[</span>width<span class="token punctuation">]</span><span class="token punctuation">,</span>
+      <span class="token literal-property property">formats</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"webp"</span><span class="token punctuation">,</span> <span class="token string">"jpeg"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+      <span class="token literal-property property">outputDir</span><span class="token operator">:</span> path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token constant">ROOT_DIR</span><span class="token punctuation">,</span> <span class="token string">"_site/assets/thumbnails/"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      <span class="token literal-property property">urlPath</span><span class="token operator">:</span> <span class="token string">"/assets/thumbnails/"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token comment">// ...</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<p>The EPG styles now live where they belong, next to the other feature CSS.</p>
+<h2 id="config-collections-js" tabindex="-1"><code>config/collections.js</code> <a class="header-anchor" href="#config-collections-js" aria-hidden="true">#</a></h2>
+<p>Collections were the simplest to extract, just four definitions:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// config/collections.js</span>
+module<span class="token punctuation">.</span><span class="token function-variable function">exports</span> <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">eleventyConfig</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addCollection</span><span class="token punctuation">(</span><span class="token string">"posts"</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">collectionApi</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> collectionApi<span class="token punctuation">.</span><span class="token function">getFilteredByGlob</span><span class="token punctuation">(</span><span class="token string">"src/posts/**/*.md"</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">sort</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token parameter">a<span class="token punctuation">,</span> b</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+        <span class="token keyword">const</span> dateA <span class="token operator">=</span> a<span class="token punctuation">.</span>data<span class="token punctuation">.</span>date <span class="token operator">||</span> a<span class="token punctuation">.</span>date<span class="token punctuation">;</span>
+        <span class="token keyword">const</span> dateB <span class="token operator">=</span> b<span class="token punctuation">.</span>data<span class="token punctuation">.</span>date <span class="token operator">||</span> b<span class="token punctuation">.</span>date<span class="token punctuation">;</span>
+        <span class="token keyword">return</span> <span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span>dateB<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span>dateA<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addCollection</span><span class="token punctuation">(</span><span class="token string">"tagList"</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">collection</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> tagSet <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Set</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    collection<span class="token punctuation">.</span><span class="token function">getAll</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">item</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+      <span class="token punctuation">(</span>item<span class="token punctuation">.</span>data<span class="token punctuation">.</span>tags <span class="token operator">||</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">forEach</span><span class="token punctuation">(</span><span class="token parameter">tag</span> <span class="token operator">=></span> tagSet<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span>tag<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">[</span><span class="token operator">...</span>tagSet<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token parameter">tag</span> <span class="token operator">=></span>
+      <span class="token operator">!</span><span class="token punctuation">[</span><span class="token string">"posts"</span><span class="token punctuation">,</span> <span class="token string">"notes"</span><span class="token punctuation">,</span> <span class="token string">"pages"</span><span class="token punctuation">,</span> <span class="token string">"all"</span><span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">includes</span><span class="token punctuation">(</span>tag<span class="token punctuation">)</span>
+    <span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">sort</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// notes and pages collections follow the same pattern</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<h2 id="config-markdown-js" tabindex="-1"><code>config/markdown.js</code> <a class="header-anchor" href="#config-markdown-js" aria-hidden="true">#</a></h2>
+<p>The markdown module configures markdown-it with all its plugins, plus a custom rule that rewrites <code>.md</code> links to clean URL slugs (so internal wikilinks work in both the editor and the browser):</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// config/markdown.js</span>
+<span class="token keyword">const</span> markdownIt <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"markdown-it"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> markdownItAnchor <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"markdown-it-anchor"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token comment">// ... other plugin requires</span>
+
+<span class="token keyword">function</span> <span class="token function">rewriteMarkdownLinks</span><span class="token punctuation">(</span><span class="token parameter">md</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> defaultRender <span class="token operator">=</span> md<span class="token punctuation">.</span>renderer<span class="token punctuation">.</span>rules<span class="token punctuation">.</span>link_open <span class="token operator">||</span>
+    <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">tokens<span class="token punctuation">,</span> idx<span class="token punctuation">,</span> options<span class="token punctuation">,</span> env<span class="token punctuation">,</span> self</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">return</span> self<span class="token punctuation">.</span><span class="token function">renderToken</span><span class="token punctuation">(</span>tokens<span class="token punctuation">,</span> idx<span class="token punctuation">,</span> options<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+  md<span class="token punctuation">.</span>renderer<span class="token punctuation">.</span>rules<span class="token punctuation">.</span><span class="token function-variable function">link_open</span> <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">tokens<span class="token punctuation">,</span> idx<span class="token punctuation">,</span> options<span class="token punctuation">,</span> env<span class="token punctuation">,</span> self</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> hrefIndex <span class="token operator">=</span> tokens<span class="token punctuation">[</span>idx<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">attrIndex</span><span class="token punctuation">(</span><span class="token string">"href"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>hrefIndex <span class="token operator">>=</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">const</span> href <span class="token operator">=</span> tokens<span class="token punctuation">[</span>idx<span class="token punctuation">]</span><span class="token punctuation">.</span>attrs<span class="token punctuation">[</span>hrefIndex<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+      <span class="token keyword">if</span> <span class="token punctuation">(</span>href<span class="token punctuation">.</span><span class="token function">endsWith</span><span class="token punctuation">(</span><span class="token string">".md"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token comment">// /posts/2026-01-10-some-post.md → /some-post/</span>
+        <span class="token keyword">const</span> slug <span class="token operator">=</span> path<span class="token punctuation">.</span><span class="token function">basename</span><span class="token punctuation">(</span>href<span class="token punctuation">,</span> <span class="token string">".md"</span><span class="token punctuation">)</span>
+          <span class="token punctuation">.</span><span class="token function">replace</span><span class="token punctuation">(</span><span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">^\d{4}-\d{2}-\d{2}-</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">,</span> <span class="token string">""</span><span class="token punctuation">)</span>
+          <span class="token punctuation">.</span><span class="token function">toLowerCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">replace</span><span class="token punctuation">(</span><span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">\s+</span><span class="token regex-delimiter">/</span><span class="token regex-flags">g</span></span><span class="token punctuation">,</span> <span class="token string">"-"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        tokens<span class="token punctuation">[</span>idx<span class="token punctuation">]</span><span class="token punctuation">.</span>attrs<span class="token punctuation">[</span>hrefIndex<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>slug<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">/</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+      <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> <span class="token function">defaultRender</span><span class="token punctuation">(</span>tokens<span class="token punctuation">,</span> idx<span class="token punctuation">,</span> options<span class="token punctuation">,</span> env<span class="token punctuation">,</span> self<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+module<span class="token punctuation">.</span><span class="token function-variable function">exports</span> <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">eleventyConfig</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> markdownLibrary <span class="token operator">=</span> <span class="token function">markdownIt</span><span class="token punctuation">(</span><span class="token punctuation">{</span> <span class="token literal-property property">html</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token literal-property property">linkify</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span> <span class="token literal-property property">typographer</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>markdownItAnchor<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">permalink</span><span class="token operator">:</span> markdownItAnchor<span class="token punctuation">.</span>permalink<span class="token punctuation">.</span><span class="token function">ariaHidden</span><span class="token punctuation">(</span><span class="token punctuation">{</span> <span class="token literal-property property">placement</span><span class="token operator">:</span> <span class="token string">"after"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>emoji<span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>markdownItKatex<span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>markdownItFootnote<span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>markdownItTaskLists<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">label</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">use</span><span class="token punctuation">(</span>markdownItDeflist<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">rewriteMarkdownLinks</span><span class="token punctuation">(</span>markdownLibrary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">setLibrary</span><span class="token punctuation">(</span><span class="token string">"md"</span><span class="token punctuation">,</span> markdownLibrary<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"markdown"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">string</span><span class="token punctuation">)</span> <span class="token operator">=></span>
+    markdownLibrary<span class="token punctuation">.</span><span class="token function">render</span><span class="token punctuation">(</span>string <span class="token operator">||</span> <span class="token string">""</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<h2 id="the-slim-orchestrator" tabindex="-1">The Slim Orchestrator <a class="header-anchor" href="#the-slim-orchestrator" aria-hidden="true">#</a></h2>
+<p>After all four modules were extracted, <code>.eleventy.js</code> collapsed from 866 lines down to 117. Hurray!</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"dotenv"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">config</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> EleventyFetch <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"@11ty/eleventy-fetch"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> pluginRss <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"@11ty/eleventy-plugin-rss"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> syntaxHighlight <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"@11ty/eleventy-plugin-syntaxhighlight"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+module<span class="token punctuation">.</span><span class="token function-variable function">exports</span> <span class="token operator">=</span> <span class="token keyword">async</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">eleventyConfig</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> faModule <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token keyword">import</span><span class="token punctuation">(</span><span class="token string">"@11ty/font-awesome/plugin.js"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> pluginFontAwesome <span class="token operator">=</span> faModule<span class="token punctuation">.</span>default <span class="token operator">||</span> faModule<span class="token punctuation">;</span>
+
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addPlugin</span><span class="token punctuation">(</span>pluginRss<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addPlugin</span><span class="token punctuation">(</span>syntaxHighlight<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addPlugin</span><span class="token punctuation">(</span>pluginFontAwesome<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addGlobalData</span><span class="token punctuation">(</span><span class="token string">"statuslog"</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span> <span class="token comment">/* omg.lol fetch */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addPassthroughCopy</span><span class="token punctuation">(</span><span class="token string">"src/assets/css"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token comment">// ... other passthroughs and watch targets</span>
+
+  <span class="token comment">// Filters must come after plugins (some override RSS plugin defaults)</span>
+  <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"./config/filters.js"</span><span class="token punctuation">)</span><span class="token punctuation">(</span>eleventyConfig<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"./config/markdown.js"</span><span class="token punctuation">)</span><span class="token punctuation">(</span>eleventyConfig<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"./config/shortcodes.js"</span><span class="token punctuation">)</span><span class="token punctuation">(</span>eleventyConfig<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"./config/collections.js"</span><span class="token punctuation">)</span><span class="token punctuation">(</span>eleventyConfig<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  eleventyConfig<span class="token punctuation">.</span>ignores<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token string">"src/drafts/**"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">return</span> <span class="token punctuation">{</span>
+    <span class="token literal-property property">templateFormats</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"md"</span><span class="token punctuation">,</span> <span class="token string">"njk"</span><span class="token punctuation">,</span> <span class="token string">"html"</span><span class="token punctuation">,</span> <span class="token string">"liquid"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">markdownTemplateEngine</span><span class="token operator">:</span> <span class="token string">"njk"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">htmlTemplateEngine</span><span class="token operator">:</span> <span class="token string">"njk"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">dir</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token literal-property property">input</span><span class="token operator">:</span> <span class="token string">"src"</span><span class="token punctuation">,</span> <span class="token literal-property property">includes</span><span class="token operator">:</span> <span class="token string">"_includes"</span><span class="token punctuation">,</span> <span class="token literal-property property">layouts</span><span class="token operator">:</span> <span class="token string">"_includes/layouts"</span><span class="token punctuation">,</span>
+           <span class="token literal-property property">data</span><span class="token operator">:</span> <span class="token string">"_data"</span><span class="token punctuation">,</span> <span class="token literal-property property">output</span><span class="token operator">:</span> <span class="token string">"_site"</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<p>I love looking at this now. The FontAwesome plugin uses a dynamic <code>import()</code> because it's an ES module, while everything else is CommonJS, a quirk of Eleventy v3's transition period. The <code>require()</code> calls for the config modules are synchronous, which is fine since they just call registration functions.</p>
+<h2 id="bugs-found-along-the-way" tabindex="-1">Bugs Found Along the Way <a class="header-anchor" href="#bugs-found-along-the-way" aria-hidden="true">#</a></h2>
+<p>The best part of a refactor is what crawls out from under the furniture, of course. The true refactoring is the bugs we found along the way.</p>
+<h3 id="the-april-fools-flag-that-never-turned-off" tabindex="-1">The April Fools Flag That Never Turned Off <a class="header-anchor" href="#the-april-fools-flag-that-never-turned-off" aria-hidden="true">#</a></h3>
+<p>While reading through <code>base.njk</code> I spotted:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: this ran on every page visit</span>
+<span class="token keyword">const</span> isAprilFools <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">getMonth</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">===</span> <span class="token number">3</span> <span class="token operator">&amp;&amp;</span> <span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">getDate</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">===</span> <span class="token number">1</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> isDebug <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span> <span class="token comment">// Temporary debug flag</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span>isAprilFools <span class="token operator">||</span> isDebug<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">loadAprilFoolsScript</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<p>The <code>isDebug = true</code> flag was clearly meant to be temporary. Fixed it by simply removing the <code>isDebug</code> line and letting <code>isAprilFools</code> do its job alone.</p>
+<h3 id="require-inside-a-hot-loop" tabindex="-1"><code>require()</code> Inside a Hot Loop <a class="header-anchor" href="#require-inside-a-hot-loop" aria-hidden="true">#</a></h3>
+<p>The <code>commentCount</code> filter was doing something expensive on every call:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: require() called thousands of times during a build</span>
+eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"commentCount"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">postUrl</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> commentsData <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"./src/_data/comments.js"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// ← inside the filter!</span>
+  <span class="token keyword">return</span> <span class="token punctuation">(</span>commentsData<span class="token punctuation">[</span>postUrl<span class="token punctuation">]</span> <span class="token operator">||</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">.</span>length<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>Node.js does cache <code>require()</code> calls, but the cache lookup still happens on every invocation, and it's sloppy. The fix is to hoist the <code>require()</code> to the top of the file so it runs exactly once:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// After: loaded once, referenced many times</span>
+<span class="token keyword">const</span> commentsData <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"../src/_data/comments.js"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+module<span class="token punctuation">.</span><span class="token function-variable function">exports</span> <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">eleventyConfig</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"commentCount"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">postUrl</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>commentsData<span class="token punctuation">[</span>postUrl<span class="token punctuation">]</span> <span class="token operator">||</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">.</span>length<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span></code></pre>
+<h3 id="a-css-variable-that-disagreed-with-itself" tabindex="-1">A CSS Variable That Disagreed With Itself <a class="header-anchor" href="#a-css-variable-that-disagreed-with-itself" aria-hidden="true">#</a></h3>
+<p>I found that <code>--panel</code> had two different values in the codebase:</p>
+<pre class="language-css"><code class="language-css"><span class="token comment">/* 01-variables.css — what the stylesheet said */</span>
+<span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token property">--panel</span><span class="token punctuation">:</span> #f9f5d7<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">/* base.njk critical inline CSS — what loaded first */</span>
+<span class="token selector">:root</span> <span class="token punctuation">{</span>
+  <span class="token property">--panel</span><span class="token punctuation">:</span> #f2e5bc<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<p>Since the external stylesheet loads <em>after</em> the inline critical CSS, <code>#f9f5d7</code> was winning at render time. But during initial paint, <code>#f2e5bc</code> was used. Every page had a brief flash on the header and panel backgrounds before the stylesheet loaded. <code>#f2e5bc</code> is the correct Gruvbox <code>bg0_s</code> panel colour, so I updated <code>01-variables.css</code> to match.</p>
+<p>This is more of a fix in principle, since both colours are just, uh, white.</p>
+<h3 id="a-329-line-dead-file" tabindex="-1">A 329-Line Dead File <a class="header-anchor" href="#a-329-line-dead-file" aria-hidden="true">#</a></h3>
+<p>I also found that I still had <code>src/assets/css/critical.css</code>, which was the original source for the inline critical CSS block in <code>base.njk</code>, but the two diverged over time and only the inline version is used. Deleted it.</p>
+<h2 id="extracting-more-inline-style-blocks" tabindex="-1">Extracting More Inline <code>&lt;style&gt;</code> Blocks <a class="header-anchor" href="#extracting-more-inline-style-blocks" aria-hidden="true">#</a></h2>
+<p>While I was in the zone after fixing <code>postGraph</code>, I noticed <code>comments.njk</code> had the same problem: 261 lines of <code>&lt;style&gt;</code> injected into every post page that had comments.</p>
+<p>Shortcodes/partials outputting CSS alongside its HTML work. But it means every page using that component carries the full CSS payload inline rather than getting it from a cached, shared stylesheet.</p>
+<p>All the comment-specific classes (<code>.comments-section</code>, <code>.comment-header</code>, <code>.btn-reply</code>, <code>.reply-form-container</code>, etc.) went into <code>08-features.css</code>. The classes that were already covered by <code>10-utilities.css</code> (<code>.btn</code>, <code>.btn-primary</code>) and <code>06-forms.css</code> (<code>.form-group</code>) were dropped from the extracted CSS.</p>
+<h2 id="dependency-cleanup" tabindex="-1">Dependency Cleanup <a class="header-anchor" href="#dependency-cleanup" aria-hidden="true">#</a></h2>
+<p>Two npm packages had been dead for a while:</p>
+<p><strong><code>@fortawesome/fontawesome-free</code></strong> wasn't needed, as I migrated to <code>@11ty/font-awesome</code> (the SVG plugin) back in January. The old package stuck around, along with its <code>fontawesome.css</code> and <code>fontawesome-all.css</code> files sitting in <code>src/assets/css/</code>. Those files were still being passthrough-copied to <code>_site</code> on every build. Removed the package (<code>npm uninstall</code>), deleted the two CSS files, and freed up 54 packages and ~200KB of font data from the output. Yay space-saving!</p>
+<p><strong><code>chart.js</code></strong> was listed in <code>dependencies</code>, but the charts page loads it from a CDN:</p>
+<pre class="language-html"><code class="language-html"><span class="token comment">&lt;!-- src/pages/charts.md --></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span> <span class="token attr-name">src</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>https://cdn.jsdelivr.net/npm/chart.js<span class="token punctuation">"</span></span><span class="token punctuation">></span></span><span class="token script"></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>script</span><span class="token punctuation">></span></span><span class="token script"><span class="token language-javascript">
+  window<span class="token punctuation">.</span>blogStats <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token punctuation">{</span> charts<span class="token punctuation">.</span><span class="token function">generate</span><span class="token punctuation">(</span>collections<span class="token punctuation">)</span> <span class="token operator">|</span> dump <span class="token operator">|</span> safe <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>script</span><span class="token punctuation">></span></span></code></pre>
+<p>The npm package was never <code>require()</code>d anywhere in the build. Removed it.</p>
+<h2 id="the-result" tabindex="-1">The Result <a class="header-anchor" href="#the-result" aria-hidden="true">#</a></h2>
+<p>The project structure now looks like this:</p>
+<pre><code>brennan.day/
+├── .eleventy.js           # 117 lines, plugins, global data, passthrough
+├── config/
+│   ├── filters.js         # All 30 custom Nunjucks filters
+│   ├── shortcodes.js      # year, thumbnail, postGraph
+│   ├── collections.js     # posts, notes, pages, tagList
+│   └── markdown.js        # markdown-it + plugins + link rewriting
+└── src/
+    └── ...
+</code></pre>
+<p>I made sure my local dev server rebuilt at each step. 421 files and no errors.</p>
+<h2 id="what-i-learned" tabindex="-1">What I Learned <a class="header-anchor" href="#what-i-learned" aria-hidden="true">#</a></h2>
+<ol>
+<li><strong>Follow the shape of the data.</strong> There's no need to reinvent the wheel, or in this case, the model structure. Filters, shortcodes, collections, and markdown are the four things Eleventy actually has. The natural groupings were already there, I just needed to honour them with separate files.</li>
+<li><strong>Refactoring is a great time to audit.</strong> When you're reading every line carefully to move it, you actually <em>read</em> it. I found the April Fools bug, the <code>require()</code> in a hot loop, the dead CSS file, and the colour variable mismatch. The refactoring forced me to look at my code instead of scrolling past it, which is what I typically do for my own sanity.</li>
+<li><strong>Small self-contained modules are easier to reason about.</strong> When I want to add a new filter now, I open <code>config/filters.js</code>. I don't have a monolith file with markdown configuration and collection definitions, scrolling to find where I want to add something. The file I need is obvious from the name.</li>
+<li><strong>Inline CSS in shortcodes and partials is an anti-pattern.</strong> It feels convenient, but inline CSS conjures dark demons (I think this is what anti-pattern means), and also means the same CSS is embedded in every page that uses the component, it bypasses the browser's stylesheet cache, plus it's invisible to anyone reading the stylesheet files. The CSS belongs in the stylesheet. Always. To stave off the demons.</li>
+</ol>
+<p>The site works as it did before. It's just a little easier for me to work with now.</p>
+<h2 id="postscript-a-gotcha-that-bit-me-while-writing-this-post" tabindex="-1">Postscript: A Gotcha That Bit Me While Writing This Post <a class="header-anchor" href="#postscript-a-gotcha-that-bit-me-while-writing-this-post" aria-hidden="true">#</a></h2>
+<p>After writing the post above, the dev server threw a build error:</p>
+<pre><code>[11ty] ./src/pages/charts.md contains a circular reference
+       (using collections) to its own templateContent.
+</code></pre>
+<p>This is an issue I've had before: the culprit turned out to be a code example inside this very post! Since <code>markdownTemplateEngine: &quot;njk&quot;</code> is set in the Eleventy config, Nunjucks processes every <code>.md</code> file <strong>before</strong> the markdown renderer runs. Nunjucks expressions inside backtick code blocks are still executed, not protected by markdown fencing at all.</p>
+<p>The code block example was the Nunjucks expression that called <code>charts.generate(collections)</code>. Nunjucks actually ran it. That call accessed <code>collections</code>, which needed <code>charts.md</code>'s <code>templateContent</code>, which needed <code>charts.md</code> to finish building first. Circular!</p>
+<p>The fix was wrapping the offending code block in <code>and</code> tags. Those tell Nunjucks to pass the content through as literal text without evaluating it, so the expression appears in the rendered post as code rather than being executed.</p>
+<p>If you write technical posts about Eleventy, wrap every code example containing Nunjucks syntax in raw tags. The backticks (like the goggles) do nothing to stop the template engine.</p>
+
+  </div>
+  <footer class="post-footer">
+    
+      <div class="post-tags">
+        
+        
+          <a class="p-category tag" href="/tags/#eleventy">#eleventy</a>
+        
+          <a class="p-category tag" href="/tags/#refactoring">#refactoring</a>
+        
+          <a class="p-category tag" href="/tags/#developer-experience">#developer-experience</a>
+        
+          <a class="p-category tag" href="/tags/#tutorial">#tutorial</a>
+        
+      </div>
+    
+  </footer>
+</article>
+
+
+  
+
+
+  <section class="webmentions">
+    <h2>Webmentions</h2>
+    <p class="webmentions-empty">No webmentions yet. <a href="https://indieweb.org/Webmention" target="_blank" rel="noopener">Learn about webmentions</a></p>
+  </section>
+
+
+      </div>
+
+  </main>
+  
+  <div class="site-footer-copyright container">
+    <p class="meta">
+     <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript" src="https://counter.websiteout.com/js/7/0/10/0"></script>
+
+</p><p style="font-size: 10px;">© 2026 Moxie S. G. gotmox.fyi is powered by my pals over at <a href="https://moxie.sprout.spot/"> Sprout</a>, the only social media website.</p>
+    <p></p>
+  </div>
+
+  
+</body>
+</html>

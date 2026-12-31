@@ -1,0 +1,20 @@
+/* assets/css/12-footer.css
+ *
+ * Footer styles.
+ */
+
+/* --- Footer ---
+ * Three columns (About / Pages / Support & Legal) on wider screens,
+ * stacked on narrow ones, then a row of 88x31 badges and a copyright
+ * line. Nothing here is content-specific. See partials/footer.njk. */
+.site-footer {
+  border-top: 1px solid var(--color-lightGrey);
+  font-family: var(--font-family-sans);
+  max-width: 100%;
+}
+
+.site-footer .meta {
+  color: var(--color-darkGrey);
+  font-size: 0.9rem;
+}
+

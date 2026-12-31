@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutting Netlify Build Time in Half | You Got Moxie</title>
+<meta name="description" content="how do you blog with boxing gloves on">
+<link rel="canonical" href="https://example.com/posts/netlify-build-optimization/">
+<link rel="icon" type="image/jpg" href="https://moxie.sproutling.site/ygmlogo.jpg">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Cutting Netlify Build Time in Half">
+<meta property="og:description" content="how do you blog with boxing gloves on">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/posts/netlify-build-optimization/">
+<meta property="og:image" content="https://example.com/assets/images/og-default.png">
+
+
+
+<!-- IndieWeb discovery -->
+<link rel="webmention" href="https://webmention.io/example.com/webmention">
+
+<!-- Feeds -->
+
+  
+    <link rel="alternate" type="application/rss+xml" title="You Got Moxie" href="https://example.com/feed.xml">
+  
+  
+    <link rel="alternate" type="application/json" title="You Got Moxie" href="https://example.com/feed.json">
+  
+
+
+<!-- CSS -->
+<link rel="stylesheet" href="/assets/css/vendor/chota.css?v=8966d488">
+<link rel="stylesheet" href="/assets/css/01-variables.css">
+<link rel="stylesheet" href="/assets/css/02-typography.css?v=738cde7e">
+<link rel="stylesheet" href="/assets/css/03-icons.css?v=ddf8d36d">
+<link rel="stylesheet" href="/assets/css/04-accessibility.css?v=c7b88892">
+<link rel="stylesheet" href="/assets/css/05-layout.css?v=f45e6c18">
+<link rel="stylesheet" href="/assets/css/06-header.css?v=a3a6a30f">
+<link rel="stylesheet" href="/assets/css/07-sidebar.css?v=35eb6f98">
+<link rel="stylesheet" href="/assets/css/08-h-card.css?v=0bc0ca97">
+<link rel="stylesheet" href="/assets/css/09-posts.css?v=aa745ec8">
+<link rel="stylesheet" href="/assets/css/10-archive.css?v=e214dcbe">
+<link rel="stylesheet" href="/assets/css/11-webmentions.css?v=150d94de">
+<link rel="stylesheet" href="/assets/css/12-footer.css?v=22a52808">
+<link rel="stylesheet" href="/assets/css/13-hero.css?v=1e83b112">
+<link rel="stylesheet" href="/assets/css/14-progressive-enhancement.css?v=d99df660">
+<link rel="stylesheet" href="/assets/css/15-pagefind.css?v=5eb46d85">
+<link rel="stylesheet" href="/assets/css/syntax-highlighting.css?v=829510fb">
+
+<!-- JavaScript -->
+
+
+
+  
+    <link rel="me" href="mailto:your@email.com">
+  
+    <link rel="me" href="https://github.com/youruser">
+  
+
+
+</head>
+<body>
+  <script>document.documentElement.classList.remove('no-js');</script>
+  
+<header class="site-header" role="banner">
+  <div class="site-header-inner container">
+<h1> <a href="/index.html"><img src="https://moxie.sproutling.site/ygmlogo.jpg"></a></h1>
+<p> You Got Moxie is an advice website where I decide what you should do. </p>
+<p> <a href="index.html"> Home</a> <a href="/about.html"> About</a> <a href="https://ko-fi.com/yougotmoxie"> Ko-Fi </a>
+</p><p>Get Moxie <a href="/cdn-cgi/l/email-protection#b2dfddcadbd7f2d5ddc6dfddca9cd4cbdb"> by sending an email here<a>! (<span class="__cf_email__" data-cfemail="98f5f7e0f1fdd8fff7ecf5f7e0b6fee1f1">[email&#160;protected]</span>) </a></a></p>
+
+</div></header>
+
+    
+      <div class="container">
+        <div class="site-layout">
+          <div class="content">
+            <article class="h-entry">
+  
+    <figure class="featured-image">
+      <img src="/assets/images/posts/netlify-build-optimization.jpg" alt="Victorian-style chromolithograph advertisement featuring an oversized ornate gold pocket watch with a white face, black Roman numerals, and a small seconds subdial, the hands pointing to just past twelve. Four cherubs surround the watch: one on the left trails a long red ribbon, one perches on the upper right rim, and two more recline together at the base draped in red fabric among ivy and roses. Ivy vines drape over the watch&#39;s crown, and four dark shield-shaped badges around the rim read &#39;Fine Diamonds,&#39; &#39;Reliable Watches,&#39; &#39;Artistic Jewelry,&#39; and &#39;Standard Silverware.&#39; The scene sits against a teal, cloud-streaked sky, with &#39;Aston &amp; Hall Sc.&#39; credited in the lower right corner." loading="lazy">
+      
+        <figcaption>'Fine diamonds, reliable watches, artistic jewelry, standard silverware' by Aston &amp; Hall sc. 1880. Original public domain image from the Library of Congress. | <a href="https://www.rawpixel.com/image/8627093/image-art-vintage-golden">Flickr</a> (edited by the Author)</figcaption>
+      
+    </figure>
+  
+  <header class="post-header">
+    <h1 class="p-name post-title">Cutting Netlify Build Time in Half</h1>
+    <div class="post-meta">
+      <time class="dt-published" datetime="2026-07-15T00:00:00.000Z">July 15, 2026</time>
+      
+        <span class="separator">·</span>
+        <span class="post-type">Article by Moxie</span>
+      
+      <span class="separator">·</span>
+      <span class="post-stats">8 min read</span>
+      <span class="separator">·</span>
+      <span class="post-stats">1420 words</span>
+    </div>
+  </header>
+  <div class="e-content">
+    <p>After optimizing your Eleventy build locally, you might still face build time limits on your hosting platform. Netlify's free tier gives you 300 build minutes per month. If your build takes 2-3 minutes and you deploy daily, you'll hit that limit quickly.</p>
+<p>This guide focuses on Netlify-specific optimizations to reduce build time and stay within free tier limits.</p>
+<h2 id="an-unused-webhook" tabindex="-1">An Unused Webhook <a class="header-anchor" href="#an-unused-webhook" aria-hidden="true">#</a></h2>
+<p>Before optimizing, I looked for what I could delete outright. The fastest build minute is the one you never spend.</p>
+<p>I had a Discord webhook integration, a shell script and a Netlify Function, that pinged a Discord channel whenever I published. Since I'm deleting my Discord and <a href="https://brennan.day/a-full-guide-to-properly-delete-corporate-social-media-accounts/">a bunch of other social media</a>, I no longer need the webhook. The way I wrote the script meant that at each build, it was fetching my RSS feed, sleeping 30 seconds to &quot;allow for deployment,&quot; parsing the latest post, and POSTing to the webhook.</p>
+<pre class="language-bash"><code class="language-bash"><span class="token comment"># scripts/discord-webhook-ping.sh (deleted)</span>
+<span class="token function">sleep</span> <span class="token number">30</span>
+<span class="token assign-left variable">LATEST_POST</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">curl</span> <span class="token parameter variable">-s</span> <span class="token string">"<span class="token variable">$RSS_URL</span>"</span> <span class="token operator">|</span> <span class="token punctuation">..</span>.<span class="token variable">)</span></span>
+<span class="token function">curl</span> <span class="token parameter variable">-X</span> POST <span class="token string">"<span class="token variable">$DISCORD_WEBHOOK_URL</span>"</span> <span class="token parameter variable">-d</span> <span class="token string">"{ <span class="token entity" title="\&quot;">\"</span>embeds<span class="token entity" title="\&quot;">\"</span>: [...] }"</span></code></pre>
+<p>Thirty seconds of <code>sleep</code>, plus a network round-trip, on every deploy, for a feature I'd abandoned. I deleted the script, the Netlify Function, and the <code>DISCORD_WEBHOOK_URL</code> reference from <code>.env.example</code>.</p>
+<p>Dead code should die properly. If I ever want notifications pinging elsewhere, it's a small script to rewrite.</p>
+<h2 id="uncached-data-fetches" tabindex="-1">Uncached Data Fetches <a class="header-anchor" href="#uncached-data-fetches" aria-hidden="true">#</a></h2>
+<p>My <code>src/_data/</code> directory has a few files that hit external APIs on every single build:</p>
+<ul>
+<li><code>statuslog.js</code>: pulls my <a href="https://brennan.omg.lol">status.lol</a> updates</li>
+<li><code>webmentions.js</code>: pulls webmentions from <a href="https://webmention.io">webmention.io</a></li>
+<li><code>guestbook.js</code>: pulls form submissions from the Netlify API</li>
+</ul>
+<p>All three use <a href="https://www.11ty.dev/docs/plugins/fetch/"><code>@11ty/eleventy-fetch</code></a> for disk caching, but the cache <code>duration</code> values were too conservative: 1 hour for statuslog and 6 hours for webmentions and guestbook. My status log updates once a day at most, and guestbook entries trickle in over weeks.</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: re-fetches every 6 hours, most of which are wasted</span>
+<span class="token keyword">const</span> response <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">EleventyFetch</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">duration</span><span class="token operator">:</span> <span class="token string">"6h"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">type</span><span class="token operator">:</span> <span class="token string">"json"</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// After: 24 hours is still fresh enough for a personal blog</span>
+<span class="token keyword">const</span> response <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">EleventyFetch</span><span class="token punctuation">(</span>url<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">duration</span><span class="token operator">:</span> <span class="token string">"24h"</span><span class="token punctuation">,</span> <span class="token comment">// Cache for 24 hours</span>
+  <span class="token literal-property property">type</span><span class="token operator">:</span> <span class="token string">"json"</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>One word changed, three times, across three files. <code>EleventyFetch</code>'s <code>duration</code> option accepts <code>s</code>, <code>m</code>, <code>h</code>, <code>d</code>, <code>w</code>, and <code>y</code> <a href="https://www.11ty.dev/docs/plugins/fetch/#change-the-cache-duration">shorthand units</a>, and there's even a <code>duration: &quot;*&quot;</code> special value if you want to <em>never</em> refetch after the first success.</p>
+<p>24 hours instead of 1 or 6 means if I'm deploying multiple times a day (which I often do), then it'll use the disk cache instead of the network.</p>
+<p>This didn't show up in Eleventy's own benchmark output (network calls aren't instrumented there the way filters are), but the effect is visible in the deploy log:</p>
+<pre><code>6:22:42 PM: Fetching status.lol data...
+6:22:43 PM: Successfully fetched 108 statuses
+6:22:43 PM: Fetched 43 guestbook entries from Netlify
+6:22:44 PM: Fetched 1000 webmentions (seems to be a max limit?)
+</code></pre>
+<p>Three fetches, all resolved in about two seconds combined, most days served entirely from <code>.cache/</code> rather than hitting <code>omg.lol</code>, <code>webmention.io</code>, and the Netlify API fresh.</p>
+<h2 id="image-thumbnails" tabindex="-1">Image Thumbnails <a class="header-anchor" href="#image-thumbnails" aria-hidden="true">#</a></h2>
+<p>My <code>thumbnail</code> shortcode wraps <a href="https://www.11ty.dev/docs/plugins/image/"><code>eleventy-img</code></a> to generate responsive <code>&lt;picture&gt;</code> sources.</p>
+<p><code>eleventy-img</code> already caches its own <em>output files</em>, it won't regenerate a resized image if the source hasn't changed, but the metadata object it returns (widths, formats, output paths) was being recomputed in memory on every build, because it wasn't persisting between processes.</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: in-memory only, recomputed every time the build process starts fresh</span>
+<span class="token keyword">const</span> metadata <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">Image</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">,</span> <span class="token punctuation">{</span>
+  <span class="token literal-property property">widths</span><span class="token operator">:</span> sizes<span class="token punctuation">,</span>
+  <span class="token literal-property property">formats</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"webp"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">outputDir</span><span class="token operator">:</span> <span class="token string">"./_site/assets/images/thumbnails/"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">urlPath</span><span class="token operator">:</span> <span class="token string">"/assets/images/thumbnails/"</span><span class="token punctuation">,</span>
+  <span class="token function-variable function">filenameFormat</span><span class="token operator">:</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">id<span class="token punctuation">,</span> src<span class="token punctuation">,</span> width<span class="token punctuation">,</span> format</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> extension <span class="token operator">=</span> path<span class="token punctuation">.</span><span class="token function">extname</span><span class="token punctuation">(</span>src<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> name <span class="token operator">=</span> path<span class="token punctuation">.</span><span class="token function">basename</span><span class="token punctuation">(</span>src<span class="token punctuation">,</span> extension<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>name<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">-</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>width<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">w.</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>format<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>The fix mirrors the pattern from the <code>lastModified</code> git cache in my last post: hash the input, check disk before doing the work, write to disk after.</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token keyword">const</span> <span class="token constant">CACHE_DIR</span> <span class="token operator">=</span> path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token constant">ROOT_DIR</span><span class="token punctuation">,</span> <span class="token string">".eleventy-cache"</span><span class="token punctuation">,</span> <span class="token string">"thumbnails"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">getThumbnailCacheKey</span><span class="token punctuation">(</span><span class="token parameter">fullPath<span class="token punctuation">,</span> width</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> hash <span class="token operator">=</span> crypto<span class="token punctuation">.</span><span class="token function">createHash</span><span class="token punctuation">(</span><span class="token string">"md5"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">update</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">digest</span><span class="token punctuation">(</span><span class="token string">"hex"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span><span class="token constant">CACHE_DIR</span><span class="token punctuation">,</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>hash<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">-</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>width<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">.json</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// After: read cached metadata if it exists, only call Image() on a miss</span>
+<span class="token keyword">const</span> cacheKey <span class="token operator">=</span> <span class="token function">getThumbnailCacheKey</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">,</span> width<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">let</span> metadata<span class="token punctuation">;</span>
+
+<span class="token keyword">if</span> <span class="token punctuation">(</span>fs<span class="token punctuation">.</span><span class="token function">existsSync</span><span class="token punctuation">(</span>cacheKey<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">try</span> <span class="token punctuation">{</span>
+    metadata <span class="token operator">=</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">parse</span><span class="token punctuation">(</span>fs<span class="token punctuation">.</span><span class="token function">readFileSync</span><span class="token punctuation">(</span>cacheKey<span class="token punctuation">,</span> <span class="token string">"utf8"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>e<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment">// Cache invalid, regenerate</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>metadata<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  metadata <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">Image</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token comment">/* ...same options as before... */</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  fs<span class="token punctuation">.</span><span class="token function">writeFileSync</span><span class="token punctuation">(</span>cacheKey<span class="token punctuation">,</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span>metadata<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<p><code>.eleventy-cache/</code> then needed to go in <code>.gitignore</code> alongside the existing <code>.cache/</code> directory that <code>eleventy-fetch</code> already uses. Cache files are regenerable garbage and don't belong in version control.</p>
+<h2 id="incremental-builds" tabindex="-1">Incremental Builds <a class="header-anchor" href="#incremental-builds" aria-hidden="true">#</a></h2>
+<p>Eleventy 3.x has a <code>--incremental</code> flag that I'd just never turned it on for the real build command. It only rebuilds files that changed since the last run, using its own dependency graph.</p>
+<pre class="language-json"><code class="language-json"><span class="token property">"build"</span><span class="token operator">:</span> <span class="token string">"eleventy --incremental &amp;&amp; npx pagefind --site _site &amp;&amp; node scripts/generate-json-feed.js"</span></code></pre>
+<p>This mostly matters for local <code>npm start</code> sessions where I'm writing and rebuilding in a loop, less so for a from-scratch Netlify build where the <code>_site</code> output doesn't exist yet. But it essentially has no downsides, so it can just stay on.</p>
+<h2 id="netlify-config" tabindex="-1">Netlify Config <a class="header-anchor" href="#netlify-config" aria-hidden="true">#</a></h2>
+<p>Netlify only counts time inside the <code>build.command</code> toward your monthly minutes. Anything that runs <em>after</em> the site is live, such as <a href="https://docs.netlify.com/build/configure-builds/build-hooks/">post-deploy hooks</a> and <a href="https://www.netlify.com/blog/2021/01/28/post-deploy-events-now-available-to-build-plugins/"><code>onSuccess</code> / <code>onEnd</code> build plugin events</a>, does not.</p>
+<p>I had a <a href="https://websubhub.com/">WebSub</a> ping script that notifies subscribers when <code>feed.xml</code> updates. It doesn't need to run <em>before</em> the deploy is live, it needs to run <em>after</em>, so I moved it to a <code>postDeploy</code> hook:</p>
+<pre class="language-toml"><code class="language-toml"><span class="token comment"># Post-deploy hooks (run after deploy, don't count toward build minutes)</span>
+<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token table class-name">hooks</span><span class="token punctuation">]</span><span class="token punctuation">]</span>
+  <span class="token key property">stage</span> <span class="token punctuation">=</span> <span class="token string">"postDeploy"</span>
+  <span class="token key property">command</span> <span class="token punctuation">=</span> <span class="token string">"./scripts/websub-direct-ping.sh"</span></code></pre>
+<p>I also bumped <code>NPM_FLAGS</code> to include <code>--prefer-offline</code>, so npm favours local cache over the registry when a cached version is available:</p>
+<pre class="language-toml"><code class="language-toml"><span class="token punctuation">[</span><span class="token table class-name">build.environment</span><span class="token punctuation">]</span>
+  <span class="token key property">NPM_FLAGS</span> <span class="token punctuation">=</span> <span class="token string">"--prefer-offline"</span></code></pre>
+<h2 id="json-feed" tabindex="-1">JSON Feed <a class="header-anchor" href="#json-feed" aria-hidden="true">#</a></h2>
+<p>While I was looking for things to cut, I noticed <code>scripts/generate-json-feed.js</code> re-parses every Markdown post's frontmatter and renders it to HTML on every build to produce <code>feed.json</code>. That's duplicated from what Eleventy is already doing for <code>feed.xml</code>.</p>
+<p>Should I just remove it? Well, <a href="https://www.jsonfeed.org/">JSON Feed</a> is a niche format, sure. But if any of my subscribers are using it, then the time save would be removing a way for people to access my site and my work.</p>
+<h2 id="a-blob-mystery" tabindex="-1">A Blob Mystery <a class="header-anchor" href="#a-blob-mystery" aria-hidden="true">#</a></h2>
+<p>After deploying with these changes, the build log had these lines:</p>
+<pre><code>git@gitlab.com: Permission denied (publickey).
+fatal: Could not read from remote repository.
+fatal: could not fetch 39c0b80d9ebf944a792f1f8702e3daa9278035f7 from promisor remote
+</code></pre>
+<p>My best current understanding, after reading through <a href="https://answers.netlify.com/t/please-confirm-repo-clones-are-not-shallow/86587">Netlify's community forum</a>: Netlify doesn't do a literal <code>--depth=1</code> clone by default, it does a <strong>blobless clone</strong> (<code>git clone --filter=blob:none</code>), which fetches all commits and trees up front but lazily downloads individual file <em>blobs</em> on demand from a &quot;promisor remote,&quot; which is the origin fallback when a blob is missing locally.</p>
+<p>My <code>lastModified</code> filter (the one from the last post's git-log optimization) runs <code>git log --name-only</code> across the <em>entire</em> history to build its timestamp cache. On a blobless clone, that can trigger a lazy blob fetch for old file versions git doesn't have locally yet, so that fetch goes out over SSH to your Git host, which the Netlify build server has no reason to have credentials for (it authenticates through its own integration, not a general-purpose SSH key).</p>
+<p>Thankfully nothing downstream actually depends on the historical blob resolving. The <code>Map.has()</code> check in my timestamp cache doesn't need it to. I added <code>GIT_DEPTH = &quot;1&quot;</code> to <code>netlify.toml</code> hoping it would shrink the clone further; given what I've now read, it's likely a no-op on Netlify's infrastructure.</p>
+<p>My open questions for a follow-up post: does <code>GIT_DEPTH</code> do anything at all on Netlify's build image? And can I make <code>getGitTimestampCache()</code> avoid touching history further back than <code>.cache/git-timestamps.json</code>? Then, it would never require a blob that isn't already local.</p>
+<p>If anyone cracks the blobless-clone-vs-git-log-history question on Netlify, I'd love to know. $20 CAD bounty, even.</p>
+<h2 id="the-numbers" tabindex="-1">The Numbers <a class="header-anchor" href="#the-numbers" aria-hidden="true">#</a></h2>
+<p>Before this round of changes, my Netlify builds were averaging around 2 minutes 45 seconds. The build after all of the above:</p>
+<pre><code>6:22:36 PM: Starting build script
+...
+6:23:25 PM: (build.command completed in 44.3s)
+...
+6:23:42 PM: (Netlify Build completed in 1m 3.5s)
+6:23:46 PM: Finished processing build request in 1m22.373s
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm run build</code> (Eleventy + Pagefind + JSON feed)</td>
+<td>44.3s</td>
+</tr>
+<tr>
+<td>Full Netlify Build step</td>
+<td>1m 3.5s</td>
+</tr>
+<tr>
+<td>Total deploy (build + functions + upload)</td>
+<td>1m 37s</td>
+</tr>
+</tbody>
+</table>
+<p>Roughly <strong>halved</strong>, from a mix of caching that actually mattered (the API fetches, the thumbnail metadata) and cutting dead weight that didn't need to run at all (the Discord webhook, the WebSub ping moved out of the build window). The same lesson as <a href="https://brennan.day/i-made-my-eleventy-build-5-faster-with-five-changes/">last time</a>, just applied to the Netlify job, rather than just 11ty.</p>
+
+  </div>
+  <footer class="post-footer">
+    
+      <div class="post-tags">
+        
+        
+          <a class="p-category tag" href="/tags/#eleventy">#eleventy</a>
+        
+          <a class="p-category tag" href="/tags/#netlify">#netlify</a>
+        
+          <a class="p-category tag" href="/tags/#performance">#performance</a>
+        
+          <a class="p-category tag" href="/tags/#deployment">#deployment</a>
+        
+          <a class="p-category tag" href="/tags/#tutorial">#tutorial</a>
+        
+      </div>
+    
+  </footer>
+</article>
+
+
+  
+
+
+  <section class="webmentions">
+    <h2>Webmentions</h2>
+    <p class="webmentions-empty">No webmentions yet. <a href="https://indieweb.org/Webmention" target="_blank" rel="noopener">Learn about webmentions</a></p>
+  </section>
+
+
+          </div>
+        </div>
+      </div>
+    
+  
+  
+
+<div style="display:none;"><svg class="icon-svg" viewBox="0 0 448 512"><use href="#fas-fa-rss" xlink:href="#fas-fa-rss"></use></svg><svg class="icon-svg" viewBox="0 0 512 512"><use href="#fab-fa-github" xlink:href="#fab-fa-github"></use></svg><svg class="icon-svg" viewBox="0 0 640 512"><use href="#fas-fa-scale-balanced" xlink:href="#fas-fa-scale-balanced"></use></svg></div>
+<footer class="site-footer" role="contentinfo">
+  <div class="site-footer-grid container">
+    <section class="site-footer-col" aria-label="About this site">
+      <h2 class="site-footer-heading">About</h2>
+      
+      <div class="h-card h-card--compact">
+  <img class="u-photo" src="/assets/images/author.jpg" alt="Moxie" width="48" height="48">
+    <div>
+      <p class="p-name">
+        <a class="u-url" href="https://example.com" rel="me">Moxie</a>
+      </p>
+      
+    </div>
+  </div>
+      <hr>
+      <p class="meta">how do you blog with boxing gloves on</p>
+      <p class="meta">
+        Built with
+        <a href="https://11ty.dev">Eleventy</a>,
+                            a
+        <a href="https://berryhouse.ca">Berry House</a>
+        project.
+      </p>
+    </section>
+    <nav class="site-footer-col" aria-label="Page links">
+      <h2 class="site-footer-heading">Pages</h2>
+      <ul class="site-footer-list">
+        
+          <li>
+            <a href="/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-house" xlink:href="#fas-fa-house"></use></svg>
+              
+              Home
+            </a>
+          </li>
+        
+          <li>
+            <a href="/posts/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-file-lines" xlink:href="#fas-fa-file-lines"></use></svg>
+              
+              Posts
+            </a>
+          </li>
+        
+          <li>
+            <a href="/about/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-user" xlink:href="#fas-fa-user"></use></svg>
+              
+              About
+            </a>
+          </li>
+        
+          <li>
+            <a href="/contact/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-envelope" xlink:href="#fas-fa-envelope"></use></svg>
+              
+              Contact
+            </a>
+          </li>
+        
+          <li>
+            <a href="/guestbook/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-book-open" xlink:href="#fas-fa-book-open"></use></svg>
+              
+              Guestbook
+            </a>
+          </li>
+        
+          <li>
+            <a href="/search/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-magnifying-glass" xlink:href="#fas-fa-magnifying-glass"></use></svg>
+              
+              Search
+            </a>
+          </li>
+        
+        <li>
+          <a href="/feed.xml">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-rss" xlink:href="#fas-fa-rss"></use></svg>
+            RSS</a>
+        </li>
+      </ul>
+    </nav>
+    <section class="site-footer-col" aria-label="Support and legal">
+      <h2 class="site-footer-heading">Support &amp; Legal</h2>
+      <ul class="site-footer-list">
+        <li>
+          <a href="https://github.com/brennanbrown/11ty-Indie-Web-Blog-Starter">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fab-fa-github" xlink:href="#fab-fa-github"></use></svg>
+            Source</a>
+        </li>
+        <li>
+          <a href="https://www.gnu.org/licenses/agpl-3.0.html">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-scale-balanced" xlink:href="#fas-fa-scale-balanced"></use></svg>
+            AGPL-3.0-or-later</a>
+        </li>
+        
+      </ul>
+    </section>
+  </div>
+  <div class="site-footer-copyright container">
+    <p class="meta">
+     <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript" src="https://counter.websiteout.com/js/7/0/10/0"></script>
+
+</p><p style="font-size: 10px;">© 2026 Moxie S. G. gotmox.fyi is powered by my pals over at <a href="https://moxie.sprout.spot/"> Sprout</a>, the only social media website.</p>
+    <p></p>
+  </div>
+</footer>
+  <svg style="display: none;"><symbol data-prefix="fas" data-icon="rss" class="svg-inline--fa fa-rss" role="img" viewBox="0 0 448 512" aria-hidden="true" id="fas-fa-rss"><path fill="currentColor" d="M0 64c0-17.7 14.3-32 32-32 229.8 0 416 186.2 416 416 0 17.7-14.3 32-32 32s-32-14.3-32-32C384 253.6 226.4 96 32 96 14.3 96 0 81.7 0 64zM0 416a64 64 0 1 1 128 0 64 64 0 1 1 -128 0zM32 160c159.1 0 288 128.9 288 288 0 17.7-14.3 32-32 32s-32-14.3-32-32c0-123.7-100.3-224-224-224-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></symbol></svg>
+<svg style="display: none;"><symbol data-prefix="fab" data-icon="github" class="svg-inline--fa fa-github" role="img" viewBox="0 0 512 512" aria-hidden="true" id="fab-fa-github"><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5l0 52C323 491.5 335.5 500 350.5 494 441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5l0-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21z"></path></symbol></svg>
+<svg style="display: none;"><symbol data-prefix="fas" data-icon="scale-balanced" class="svg-inline--fa fa-scale-balanced" role="img" viewBox="0 0 640 512" aria-hidden="true" id="fas-fa-scale-balanced"><path fill="currentColor" d="M384 32l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L398.4 96c-5.2 25.8-22.9 47.1-46.4 57.3l0 294.7 160 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-384 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l160 0 0-294.7c-23.5-10.3-41.2-31.6-46.4-57.3L128 96c-17.7 0-32-14.3-32-32s14.3-32 32-32l128 0c14.6-19.4 37.8-32 64-32s49.4 12.6 64 32zm55.6 288L584.4 320 512 195.8 439.6 320zM512 416c-62.9 0-115.2-34-126-78.9-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9zM126.8 195.8L54.4 320 199.3 320 126.8 195.8zM.9 337.1c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9S11.7 382 .9 337.1z"></path></symbol></svg>
+</body>
+</html>

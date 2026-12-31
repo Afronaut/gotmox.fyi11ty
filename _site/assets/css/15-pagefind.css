@@ -1,0 +1,19 @@
+/* assets/css/15-pagefind.css
+ *
+ * Pagefind Component UI styles.
+ */
+
+:root {
+  --pf-font: var(--font-family-sans);
+  --pf-text: var(--font-color);
+  --pf-text-secondary: var(--color-darkGrey);
+  --pf-text-muted: var(--color-grey);
+  --pf-background: var(--bg-color);
+  --pf-border: var(--color-lightGrey);
+  --pf-border-focus: var(--color-primary);
+  --pf-hover: var(--bg-secondary-color);
+  --pf-mark: var(--color-primary);
+  --pf-outline-focus: var(--color-primary);
+  --pf-skeleton: var(--bg-secondary-color);
+  --pf-skeleton-shine: var(--color-lightGrey);
+}

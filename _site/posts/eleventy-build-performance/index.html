@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making Eleventy Builds Faster | You Got Moxie</title>
+<meta name="description" content="how do you blog with boxing gloves on">
+<link rel="canonical" href="https://example.com/posts/eleventy-build-performance/">
+<link rel="icon" type="image/jpg" href="https://moxie.sproutling.site/ygmlogo.jpg">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Making Eleventy Builds Faster">
+<meta property="og:description" content="how do you blog with boxing gloves on">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://example.com/posts/eleventy-build-performance/">
+<meta property="og:image" content="https://example.com/assets/images/og-default.png">
+
+
+
+<!-- IndieWeb discovery -->
+<link rel="webmention" href="https://webmention.io/example.com/webmention">
+
+<!-- Feeds -->
+
+  
+    <link rel="alternate" type="application/rss+xml" title="You Got Moxie" href="https://example.com/feed.xml">
+  
+  
+    <link rel="alternate" type="application/json" title="You Got Moxie" href="https://example.com/feed.json">
+  
+
+
+<!-- CSS -->
+<link rel="stylesheet" href="/assets/css/vendor/chota.css?v=8966d488">
+<link rel="stylesheet" href="/assets/css/01-variables.css">
+<link rel="stylesheet" href="/assets/css/02-typography.css?v=738cde7e">
+<link rel="stylesheet" href="/assets/css/03-icons.css?v=ddf8d36d">
+<link rel="stylesheet" href="/assets/css/04-accessibility.css?v=c7b88892">
+<link rel="stylesheet" href="/assets/css/05-layout.css?v=f45e6c18">
+<link rel="stylesheet" href="/assets/css/06-header.css?v=a3a6a30f">
+<link rel="stylesheet" href="/assets/css/07-sidebar.css?v=35eb6f98">
+<link rel="stylesheet" href="/assets/css/08-h-card.css?v=0bc0ca97">
+<link rel="stylesheet" href="/assets/css/09-posts.css?v=aa745ec8">
+<link rel="stylesheet" href="/assets/css/10-archive.css?v=e214dcbe">
+<link rel="stylesheet" href="/assets/css/11-webmentions.css?v=150d94de">
+<link rel="stylesheet" href="/assets/css/12-footer.css?v=22a52808">
+<link rel="stylesheet" href="/assets/css/13-hero.css?v=1e83b112">
+<link rel="stylesheet" href="/assets/css/14-progressive-enhancement.css?v=d99df660">
+<link rel="stylesheet" href="/assets/css/15-pagefind.css?v=5eb46d85">
+<link rel="stylesheet" href="/assets/css/syntax-highlighting.css?v=829510fb">
+
+<!-- JavaScript -->
+
+
+
+  
+    <link rel="me" href="mailto:your@email.com">
+  
+    <link rel="me" href="https://github.com/youruser">
+  
+
+
+</head>
+<body>
+  <script>document.documentElement.classList.remove('no-js');</script>
+  
+<header class="site-header" role="banner">
+  <div class="site-header-inner container">
+<h1> <a href="/index.html"><img src="https://moxie.sproutling.site/ygmlogo.jpg"></a></h1>
+<p> You Got Moxie is an advice website where I decide what you should do. </p>
+<p> <a href="index.html"> Home</a> <a href="/about.html"> About</a> <a href="https://ko-fi.com/yougotmoxie"> Ko-Fi </a>
+</p><p>Get Moxie <a href="/cdn-cgi/l/email-protection#b2dfddcadbd7f2d5ddc6dfddca9cd4cbdb"> by sending an email here<a>! (<span class="__cf_email__" data-cfemail="98f5f7e0f1fdd8fff7ecf5f7e0b6fee1f1">[email&#160;protected]</span>) </a></a></p>
+
+</div></header>
+
+    
+      <div class="container">
+        <div class="site-layout">
+          <div class="content">
+            <article class="h-entry">
+  
+    <figure class="featured-image">
+      <img src="/assets/images/posts/eleventy-build-performance.jpg" alt="Three jockeys race side by side on horseback in a flat racing scene rendered in a bold graphic illustration style. The horses—one dark, one white, one dark bay—surge forward at full gallop against a vivid coral-red background. The jockeys lean low over their mounts&#39; necks, dressed in racing silks and caps. The palette is limited to deep teal-black, white, gold, and red, the image has the feel of a vintage screen-print/linocut poster." loading="lazy">
+      
+        <figcaption>'The Runners' (1900), vintage horse racing illustration. Original from Library of Congress | <a href="https://www.rawpixel.com/image/8627614/image-art-vintage-public-domain">Rawpixel</a> (edited by the Author)</figcaption>
+      
+    </figure>
+  
+  <header class="post-header">
+    <h1 class="p-name post-title">Making Eleventy Builds Faster</h1>
+    <div class="post-meta">
+      <time class="dt-published" datetime="2026-05-11T00:00:00.000Z">May 11, 2026</time>
+      
+        <span class="separator">·</span>
+        <span class="post-type">Article by Moxie</span>
+      
+      <span class="separator">·</span>
+      <span class="post-stats">11 min read</span>
+      <span class="separator">·</span>
+      <span class="post-stats">2052 words</span>
+    </div>
+  </header>
+  <div class="e-content">
+    <p>As your Eleventy site grows, build times can increase. What started as a fast 2-second build can become sluggish as you add more posts, filters, and data fetching. This guide shows you how to audit build benchmarks and optimize performance.</p>
+<p>Eleventy prints benchmark data at the end of every build if anything is slow enough to measure. Pay attention to this output:</p>
+<pre><code>[11ty] Benchmark   8937ms  64%   222× (Configuration) &quot;lastModified&quot; Nunjucks Filter
+[11ty] Copied 286 Wrote 413 files in 13.99 seconds
+</code></pre>
+<p>Eight and a half seconds on a single filter! That's 64% of the total build time.</p>
+<h2 id="the-culprit-lastmodified" tabindex="-1">The Culprit: <code>lastModified</code> <a class="header-anchor" href="#the-culprit-lastmodified" aria-hidden="true">#</a></h2>
+<p>I have a filter that displays &quot;last modified&quot; dates on posts and pages, using <code>git log</code> to pull the most recent commit timestamp for each source file. I think it's important to inform readers when content was  updated, not just published.</p>
+<p>The problem is how it was implemented:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: spawns a git subprocess for every single page</span>
+eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"lastModified"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">filePath</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> result <span class="token operator">=</span> <span class="token function">execSync</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">git log -1 --format=%at "</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>filePath<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">"</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>result<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> timestamp <span class="token operator">=</span> <span class="token function">parseInt</span><span class="token punctuation">(</span>result<span class="token punctuation">,</span> <span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> DateTime<span class="token punctuation">.</span><span class="token function">fromSeconds</span><span class="token punctuation">(</span>timestamp<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">zone</span><span class="token operator">:</span> <span class="token string">"America/Edmonton"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">toFormat</span><span class="token punctuation">(</span><span class="token string">"MMMM d, yyyy"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>At 222 pages, this spawns <strong>222 separate <code>git</code> processes</strong>, each with its own startup overhead. Process spawning in Node.js is not free. It adds up fast.</p>
+<p>The fix: run <code>git log</code> <em>once</em> at startup with <code>--name-only</code> to get all file timestamps in a single pass, store the results in a <code>Map</code>, and just do a lookup in the filter.</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// After: one git process at startup w/ 222 Map lookups</span>
+<span class="token keyword">let</span> _gitTimestampCache <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+<span class="token keyword">function</span> <span class="token function">getGitTimestampCache</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>_gitTimestampCache <span class="token operator">!==</span> <span class="token keyword">null</span><span class="token punctuation">)</span> <span class="token keyword">return</span> _gitTimestampCache<span class="token punctuation">;</span>
+  _gitTimestampCache <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Map</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> output <span class="token operator">=</span> <span class="token function">execSync</span><span class="token punctuation">(</span>
+    <span class="token string">'git log --format="%at" --name-only'</span><span class="token punctuation">,</span>
+    <span class="token punctuation">{</span> <span class="token literal-property property">encoding</span><span class="token operator">:</span> <span class="token string">'utf8'</span><span class="token punctuation">,</span> <span class="token literal-property property">maxBuffer</span><span class="token operator">:</span> <span class="token number">20</span> <span class="token operator">*</span> <span class="token number">1024</span> <span class="token operator">*</span> <span class="token number">1024</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> currentTimestamp <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> line <span class="token keyword">of</span> output<span class="token punctuation">.</span><span class="token function">split</span><span class="token punctuation">(</span><span class="token string">'\n'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> trimmed <span class="token operator">=</span> line<span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>trimmed<span class="token punctuation">)</span> <span class="token keyword">continue</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">^\d{9,11}$</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">.</span><span class="token function">test</span><span class="token punctuation">(</span>trimmed<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      currentTimestamp <span class="token operator">=</span> <span class="token function">parseInt</span><span class="token punctuation">(</span>trimmed<span class="token punctuation">,</span> <span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>currentTimestamp <span class="token operator">!==</span> <span class="token keyword">null</span> <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span>_gitTimestampCache<span class="token punctuation">.</span><span class="token function">has</span><span class="token punctuation">(</span>trimmed<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token comment">// git log is newest-first, so first occurrence = most recent commit</span>
+      _gitTimestampCache<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>trimmed<span class="token punctuation">,</span> currentTimestamp<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">return</span> _gitTimestampCache<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">const</span> _lastModifiedResultCache <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Map</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"lastModified"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">filePath</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>_lastModifiedResultCache<span class="token punctuation">.</span><span class="token function">has</span><span class="token punctuation">(</span>filePath<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">return</span> _lastModifiedResultCache<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>filePath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> normalizedPath <span class="token operator">=</span> filePath<span class="token punctuation">.</span><span class="token function">replace</span><span class="token punctuation">(</span><span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">^\.?\/</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">,</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> cache <span class="token operator">=</span> <span class="token function">getGitTimestampCache</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> result <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>cache<span class="token punctuation">.</span><span class="token function">has</span><span class="token punctuation">(</span>normalizedPath<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> timestamp <span class="token operator">=</span> cache<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>normalizedPath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    result <span class="token operator">=</span> DateTime<span class="token punctuation">.</span><span class="token function">fromSeconds</span><span class="token punctuation">(</span>timestamp<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">zone</span><span class="token operator">:</span> <span class="token string">"America/Edmonton"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">toFormat</span><span class="token punctuation">(</span><span class="token string">"MMMM d, yyyy"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> stats <span class="token operator">=</span> fs<span class="token punctuation">.</span><span class="token function">statSync</span><span class="token punctuation">(</span>filePath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    result <span class="token operator">=</span> DateTime<span class="token punctuation">.</span><span class="token function">fromJSDate</span><span class="token punctuation">(</span>stats<span class="token punctuation">.</span>mtime<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">zone</span><span class="token operator">:</span> <span class="token string">"America/Edmonton"</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">toFormat</span><span class="token punctuation">(</span><span class="token string">"MMMM d, yyyy"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  _lastModifiedResultCache<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>filePath<span class="token punctuation">,</span> result<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> result<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p><code>git log --name-only</code> streams every commit with all the files it touched. Since git outputs commits newest-first, the very first time a file path appears in that stream is its most recent modification date. The <code>Map.has()</code> check ensures we don't overwrite it with an older timestamp.</p>
+<p>After this change: <strong>13.99s → 4.35s</strong>.</p>
+<h2 id="second-pass-assethash" tabindex="-1">Second Pass: <code>assetHash</code> <a class="header-anchor" href="#second-pass-assethash" aria-hidden="true">#</a></h2>
+<p>With <code>lastModified</code> out of the way, the next benchmark that appeared was:</p>
+<pre><code>[11ty] Benchmark    439ms  10% 11891× (Configuration) &quot;assetHash&quot; Nunjucks Filter
+</code></pre>
+<p>Eleven thousand, eight hundred and ninety-one calls. For a filter that reads a file from disk and computes an MD5 hash. I have maybe ten asset files.</p>
+<p>The filter is used for cache-busting, appending a <code>?v=&lt;hash&gt;</code> query string to CSS and JS paths. It's called from <code>base.njk</code> which renders for <em>every</em> page, and base.njk references the same five or six asset paths every time. So the same files were being read and hashed ~28 times per page.</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: reads from disk on every call</span>
+eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"assetHash"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">assetPath</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> fullPath <span class="token operator">=</span> path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span>__dirname<span class="token punctuation">,</span> <span class="token string">'src'</span><span class="token punctuation">,</span> assetPath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>fs<span class="token punctuation">.</span><span class="token function">existsSync</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> fileContents <span class="token operator">=</span> fs<span class="token punctuation">.</span><span class="token function">readFileSync</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">,</span> <span class="token string">'utf8'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> hash <span class="token operator">=</span> crypto<span class="token punctuation">.</span><span class="token function">createHash</span><span class="token punctuation">(</span><span class="token string">'md5'</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">update</span><span class="token punctuation">(</span>fileContents<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">digest</span><span class="token punctuation">(</span><span class="token string">'hex'</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">substring</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>assetPath<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">?v=</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>hash<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">return</span> assetPath<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// After: one read per unique path</span>
+<span class="token keyword">const</span> _assetHashCache <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Map</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"assetHash"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">assetPath</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>_assetHashCache<span class="token punctuation">.</span><span class="token function">has</span><span class="token punctuation">(</span>assetPath<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">return</span> _assetHashCache<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>assetPath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> fullPath <span class="token operator">=</span> path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span>__dirname<span class="token punctuation">,</span> <span class="token string">'src'</span><span class="token punctuation">,</span> assetPath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>fs<span class="token punctuation">.</span><span class="token function">existsSync</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> fileContents <span class="token operator">=</span> fs<span class="token punctuation">.</span><span class="token function">readFileSync</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">,</span> <span class="token string">'utf8'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> hash <span class="token operator">=</span> crypto<span class="token punctuation">.</span><span class="token function">createHash</span><span class="token punctuation">(</span><span class="token string">'md5'</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">update</span><span class="token punctuation">(</span>fileContents<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">digest</span><span class="token punctuation">(</span><span class="token string">'hex'</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">substring</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> result <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>assetPath<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">?v=</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>hash<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+    _assetHashCache<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>assetPath<span class="token punctuation">,</span> result<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> result<span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">return</span> assetPath<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>Two lines added. <code>assetHash</code> disappeared from the benchmarks entirely after this.</p>
+<h2 id="third-pass-uncached-network-fetch" tabindex="-1">Third Pass: Uncached Network Fetch <a class="header-anchor" href="#third-pass-uncached-network-fetch" aria-hidden="true">#</a></h2>
+<p>The third issue was less obvious. After the first two fixes, this appeared:</p>
+<pre><code>[11ty] Benchmark    523ms  13%     1× (Data) `./src/_data/guestbook.js`
+</code></pre>
+<p>Only called once, but still 523ms—a live HTTP round-trip to the Netlify API on every build. My <code>guestbook.js</code> data file was using raw <code>node-fetch</code> with no caching, no retry, and no persistence between builds.</p>
+<p>My <code>webmentions.js</code> already does this correctly with <a href="https://www.11ty.dev/docs/plugins/fetch/"><code>@11ty/eleventy-fetch</code></a>, which caches responses to disk for a configurable duration. I just hadn't applied the same pattern to guestbook data.</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: raw fetch, live request every build</span>
+<span class="token keyword">const</span> fetch <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"node-fetch"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> formsResponse <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span>formsUrl<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">headers</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token string-property property">"Authorization"</span><span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bearer </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>token<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> forms <span class="token operator">=</span> <span class="token keyword">await</span> formsResponse<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> submissionsResponse <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">fetch</span><span class="token punctuation">(</span>submissionsUrl<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">headers</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token string-property property">"Authorization"</span><span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bearer </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>token<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> submissions <span class="token operator">=</span> <span class="token keyword">await</span> submissionsResponse<span class="token punctuation">.</span><span class="token function">json</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// After: EleventyFetch with 1h disk cache</span>
+<span class="token keyword">const</span> EleventyFetch <span class="token operator">=</span> <span class="token function">require</span><span class="token punctuation">(</span><span class="token string">"@11ty/eleventy-fetch"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> fetchOptions <span class="token operator">=</span> <span class="token punctuation">{</span> <span class="token literal-property property">headers</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token string-property property">"Authorization"</span><span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Bearer </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>token<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">,</span> <span class="token string-property property">"User-Agent"</span><span class="token operator">:</span> <span class="token string">"curl/7.79.1"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> forms <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">EleventyFetch</span><span class="token punctuation">(</span>formsUrl<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">duration</span><span class="token operator">:</span> <span class="token string">"1h"</span><span class="token punctuation">,</span> <span class="token literal-property property">type</span><span class="token operator">:</span> <span class="token string">"json"</span><span class="token punctuation">,</span> fetchOptions <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> submissions <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">EleventyFetch</span><span class="token punctuation">(</span>submissionsUrl<span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">duration</span><span class="token operator">:</span> <span class="token string">"1h"</span><span class="token punctuation">,</span> <span class="token literal-property property">type</span><span class="token operator">:</span> <span class="token string">"json"</span><span class="token punctuation">,</span> fetchOptions <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>The result is cached to <code>.cache/</code> for an hour. Subsequent builds within that window skip the network.</p>
+<h2 id="fourth-pass-a-disk-cache-for-git-log" tabindex="-1">Fourth Pass: A Disk Cache for <code>git log</code> <a class="header-anchor" href="#fourth-pass-a-disk-cache-for-git-log" aria-hidden="true">#</a></h2>
+<p>After running the benchmarks again, <code>lastModified</code> was still showing at ~450ms per cold start. The single-process fix cut spawning from 222 to 1, but that one <code>git log --name-only</code> call still runs on every fresh Node.js process — every <code>npm start</code>, every CI build.</p>
+<pre><code>[11ty] Benchmark    449ms  11%   223× (Configuration) &quot;lastModified&quot; Nunjucks Filter
+</code></pre>
+<p>The fix was to persist the timestamp map to <code>.cache/git-timestamps.json</code>, keyed by <code>git rev-parse HEAD</code>. If HEAD matches, then the git log is skipped entirely and just the JSON is read.</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: in-memory only, runs git log on every cold start</span>
+<span class="token keyword">let</span> _gitTimestampCache <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+<span class="token keyword">function</span> <span class="token function">getGitTimestampCache</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>_gitTimestampCache <span class="token operator">!==</span> <span class="token keyword">null</span><span class="token punctuation">)</span> <span class="token keyword">return</span> _gitTimestampCache<span class="token punctuation">;</span>
+  _gitTimestampCache <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Map</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> output <span class="token operator">=</span> <span class="token function">execSync</span><span class="token punctuation">(</span>
+    <span class="token string">'git log --format="%at" --name-only'</span><span class="token punctuation">,</span>
+    <span class="token punctuation">{</span> <span class="token literal-property property">encoding</span><span class="token operator">:</span> <span class="token string">'utf8'</span><span class="token punctuation">,</span> <span class="token literal-property property">maxBuffer</span><span class="token operator">:</span> <span class="token number">20</span> <span class="token operator">*</span> <span class="token number">1024</span> <span class="token operator">*</span> <span class="token number">1024</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token comment">// ...parse output into map</span>
+  <span class="token keyword">return</span> _gitTimestampCache<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// After: disk-cached, keyed by HEAD SHA</span>
+<span class="token keyword">const</span> cacheFile <span class="token operator">=</span> path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span>__dirname<span class="token punctuation">,</span> <span class="token string">'.cache'</span><span class="token punctuation">,</span> <span class="token string">'git-timestamps.json'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> currentHead <span class="token operator">=</span> <span class="token function">execSync</span><span class="token punctuation">(</span><span class="token string">'git rev-parse HEAD'</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">encoding</span><span class="token operator">:</span> <span class="token string">'utf8'</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">if</span> <span class="token punctuation">(</span>fs<span class="token punctuation">.</span><span class="token function">existsSync</span><span class="token punctuation">(</span>cacheFile<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> cached <span class="token operator">=</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">parse</span><span class="token punctuation">(</span>fs<span class="token punctuation">.</span><span class="token function">readFileSync</span><span class="token punctuation">(</span>cacheFile<span class="token punctuation">,</span> <span class="token string">'utf8'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>cached<span class="token punctuation">.</span>head <span class="token operator">===</span> currentHead<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token punctuation">[</span>k<span class="token punctuation">,</span> v<span class="token punctuation">]</span> <span class="token keyword">of</span> Object<span class="token punctuation">.</span><span class="token function">entries</span><span class="token punctuation">(</span>cached<span class="token punctuation">.</span>timestamps<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      _gitTimestampCache<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>k<span class="token punctuation">,</span> v<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> _gitTimestampCache<span class="token punctuation">;</span> <span class="token comment">// no subprocess at all</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// ...run git log as before, then persist:</span>
+fs<span class="token punctuation">.</span><span class="token function">mkdirSync</span><span class="token punctuation">(</span>path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span>__dirname<span class="token punctuation">,</span> <span class="token string">'.cache'</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> <span class="token literal-property property">recursive</span><span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+fs<span class="token punctuation">.</span><span class="token function">writeFileSync</span><span class="token punctuation">(</span>cacheFile<span class="token punctuation">,</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token literal-property property">head</span><span class="token operator">:</span> currentHead<span class="token punctuation">,</span>
+  <span class="token literal-property property">timestamps</span><span class="token operator">:</span> Object<span class="token punctuation">.</span><span class="token function">fromEntries</span><span class="token punctuation">(</span>_gitTimestampCache<span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p><code>lastModified</code> dropped off the benchmarks entirely on the next build. The <code>.cache/</code> directory is already used by <code>@11ty/eleventy-fetch</code>, so no extra gitignore entry needed.</p>
+<h2 id="fifth-pass-54-warnings-from-old-medium-posts" tabindex="-1">Fifth Pass: 54 Warnings From Old Medium Posts <a class="header-anchor" href="#fifth-pass-54-warnings-from-old-medium-posts" aria-hidden="true">#</a></h2>
+<p>Running the dry-run build was also flooding the console:</p>
+<pre><code>Image not found: /Users/brennan/.../src/https:/cdn-images-1.medium.com/max/1200/1*...png
+</code></pre>
+<p>Old posts imported from Medium have absolute CDN URLs in their frontmatter. These were being passed to my <code>thumbnail</code> shortcode, which calls <code>fs.existsSync</code> on a nonsense path like <code>src/https:/...</code> before bailing.</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// Before: passes external URLs straight to fs.existsSync</span>
+<span class="token keyword">const</span> fullPath <span class="token operator">=</span> path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span>__dirname<span class="token punctuation">,</span> <span class="token string">'src'</span><span class="token punctuation">,</span> imagePath<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>fs<span class="token punctuation">.</span><span class="token function">existsSync</span><span class="token punctuation">(</span>fullPath<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  console<span class="token punctuation">.</span><span class="token function">warn</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">Image not found: </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>fullPath<span class="token interpolation-punctuation punctuation">}</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">&lt;img src="</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>imagePath<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">" alt="</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>alt<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">" ...></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<p>Two lines ahead of that check fixes it:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token comment">// After: bail before touching the filesystem for external URLs</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span>imagePath<span class="token punctuation">.</span><span class="token function">startsWith</span><span class="token punctuation">(</span><span class="token string">'http://'</span><span class="token punctuation">)</span> <span class="token operator">||</span> imagePath<span class="token punctuation">.</span><span class="token function">startsWith</span><span class="token punctuation">(</span><span class="token string">'https://'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> fetchpriorityAttr <span class="token operator">=</span> fetchpriority <span class="token operator">?</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string"> fetchpriority="</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>fetchpriority<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">"</span><span class="token template-punctuation string">`</span></span> <span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">&lt;img src="</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>imagePath<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">" alt="</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>alt<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">" width="</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>width<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">" height="</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>height<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">" loading="</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>loading<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">"</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">${</span>fetchpriorityAttr<span class="token interpolation-punctuation punctuation">}</span></span><span class="token string">></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+<p>Zero warnings. As a bonus, external images now correctly receive the <code>fetchpriority</code> attribute instead of silently stripping it.</p>
+<h2 id="what-didnt-help-slugify-memoization" tabindex="-1">What Didn't Help: <code>slugify</code> Memoization <a class="header-anchor" href="#what-didnt-help-slugify-memoization" aria-hidden="true">#</a></h2>
+<p><code>slugify</code> was sitting at ~638ms for 1,851 calls, another candidate for memoization:</p>
+<pre class="language-javascript"><code class="language-javascript"><span class="token keyword">const</span> _slugifyCache <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Map</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> _origSlugify <span class="token operator">=</span> eleventyConfig<span class="token punctuation">.</span><span class="token function">getFilter</span><span class="token punctuation">(</span><span class="token string">"slugify"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+eleventyConfig<span class="token punctuation">.</span><span class="token function">addFilter</span><span class="token punctuation">(</span><span class="token string">"slugify"</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token parameter">str<span class="token punctuation">,</span> opts</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+  <span class="token keyword">const</span> key <span class="token operator">=</span> str <span class="token operator">+</span> <span class="token punctuation">(</span>opts <span class="token operator">?</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span>opts<span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>_slugifyCache<span class="token punctuation">.</span><span class="token function">has</span><span class="token punctuation">(</span>key<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">return</span> _slugifyCache<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span>key<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">const</span> result <span class="token operator">=</span> <span class="token function">_origSlugify</span><span class="token punctuation">(</span>str<span class="token punctuation">,</span> opts<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  _slugifyCache<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span>key<span class="token punctuation">,</span> result<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">return</span> result<span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span></code></pre>
+<p>Before: 638ms. After: 645ms. The 1,851 calls are almost entirely unique strings of post titles, heading anchors, and tag names computed fresh per page. The hit rate is near zero. The wrapper stays since it costs nothing, but it isn't a meaningful win today.</p>
+<h2 id="one-more-line-each-longer-cache-durations" tabindex="-1">One More Line Each: Longer Cache Durations <a class="header-anchor" href="#one-more-line-each-longer-cache-durations" aria-hidden="true">#</a></h2>
+<p><code>webmentions.js</code> and <code>guestbook.js</code> were both using <code>&quot;1h&quot;</code> EleventyFetch durations. Neither service updates hourly. Bumped to <code>&quot;6h&quot;</code>.</p>
+<h2 id="final-numbers" tabindex="-1">Final Numbers <a class="header-anchor" href="#final-numbers" aria-hidden="true">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Build</th>
+<th>Time</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before</td>
+<td>13.99s</td>
+<td><code>lastModified</code> consuming 64% of build</td>
+</tr>
+<tr>
+<td>Fix 1</td>
+<td>4.35s</td>
+<td>Single <code>git log</code> + Map cache</td>
+</tr>
+<tr>
+<td>Fix 2</td>
+<td>4.13s</td>
+<td><code>assetHash</code> memoized</td>
+</tr>
+<tr>
+<td>Fix 3</td>
+<td>4.00s</td>
+<td><code>guestbook</code> on EleventyFetch</td>
+</tr>
+<tr>
+<td>Fix 4 (cold)</td>
+<td>3.28s</td>
+<td>git-timestamps.json written to disk</td>
+</tr>
+<tr>
+<td>Fix 4 (warm)</td>
+<td><strong>2.63s</strong></td>
+<td><code>lastModified</code> off benchmarks; site has grown since Fix 3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>81% faster cold-start. 5.3× overall speedup.</strong> The remaining time on the warm build is <code>html-transformer</code> (~580ms) and <code>slugify</code> (~640ms) which are both built-in. The <code>lastModified</code> git log cost is now effectively free on repeated cold starts once the disk cache is populated.</p>
+<h2 id="bonus-netlify-dev" tabindex="-1">Bonus: <code>netlify dev</code> <a class="header-anchor" href="#bonus-netlify-dev" aria-hidden="true">#</a></h2>
+<p>While I was at it, I added a <code>[dev]</code> section to <code>netlify.toml</code> to make the Netlify CLI actually useful for local prod-like testing. Without it, <code>netlify dev</code> tries to auto-detect the framework and usually guesses wrong.</p>
+<pre class="language-toml"><code class="language-toml"><span class="token punctuation">[</span><span class="token table class-name">dev</span><span class="token punctuation">]</span>
+  <span class="token key property">command</span> <span class="token punctuation">=</span> <span class="token string">"npm start"</span>
+  <span class="token key property">targetPort</span> <span class="token punctuation">=</span> <span class="token number">8081</span>
+  <span class="token key property">port</span> <span class="token punctuation">=</span> <span class="token number">8888</span>
+  <span class="token key property">autoLaunch</span> <span class="token punctuation">=</span> <span class="token boolean">false</span></code></pre>
+<p>Now <code>npm run start:netlify</code> spins up a local server at <code>http://localhost:8888</code> with all the Netlify Functions, redirects, and custom headers from <code>netlify.toml</code> active — so you can test things like the micropub endpoint and comment function without deploying first.</p>
+<h2 id="on-developer-experience-dx" tabindex="-1">On Developer Experience (DX) <a class="header-anchor" href="#on-developer-experience-dx" aria-hidden="true">#</a></h2>
+<p>I've often tried to optimize and add accessibility for end-users.  I've concerned myself with Lighthouse scores, asset compression, etc. But what I've been describing in this post is  something I hadn't thought to name before I started digging into it.</p>
+<p>It's called <a href="https://getdx.com/blog/developer-experience/">developer experience</a>, or DX! Not UX for users, but UX for the developer themselves. Everything that shapes the building. Tools, feedback loops, the environment you code in, and certainly how long you wait during build times. I came through this through my benchmarks without really knowing that's what I was doing.</p>
+<p>Developer experiencedeals with <a href="https://queue.acm.org/detail.cfm?id=3595878">three interconnected dimensions</a>: <strong>feedback loops</strong>, <strong>cognitive load</strong>, and <strong>flow state</strong>.</p>
+<ul>
+<li><strong>Feedback loops</strong> are the speed at which your environment responds to what you do. Write a line, see the result. Change a filter, rebuild the page. Every development session is a chain of micro-cycles. When the loop is less than a second, you stay in the work. When it drags, you <a href="https://microservices.io/post/architecture/2025/02/23/the-importance-of-flow.html">lose the thread</a>. The 14-second cold start I've accumulated had trained me to physically leave my desk during startup to make coffee! The loop broke and I ritualized the breakage.</li>
+</ul>
+<ul>
+<li><strong>Cognitive load</strong> is the mental overhead of your environment, which is everything your brain is spending cycles on besides the actual problem. The 54 console warnings from those Medium import URLs were a great example. I'd been skimming past them for months. Every build gad a scroll noise, and that noise pulled at my attention. The fix was two lines. A clean terminal is a lower-overhead terminal.</li>
+<li><strong>Flow state</strong> is what becomes possible when the other two are healthy. The Csikszentmihalyi's term, the absorbed, frictionless attention. Tools disappears and the work is all there is. For a personal site, on a solo project, flow is the entire point, isn't it? I'm not shipping to stakeholders. Nobody is waiting on a PR. The reason I maintain this or any of my other projects is just the pleasure of the craft, and a poor DX is antithetical to that.</li>
+</ul>
+<p>Build speed, for a personal site, the one I use as for my daily writing practice, is important to be mindful of. The optimizations I made didn't change anything visible to a reader.</p>
+<p>The <code>netlify dev</code> configuration also helps in a similar way, allowing me to test micropub endpoints and edge functions before deploying. The doubt is gone.</p>
+<p>DX, like UX, is something I'll be tinkering with indefinitely. My benchmarks will become slower again as I write more posts and add more functionality. New filters, new data sources, new complexity. I'm so excited to learn more about this</p>
+<hr>
+<p>Like the rest of my code, all of these changes are available to see in my <a href="https://gitlab.com/brennankbrown/brennan.day">site's source on GitLab</a>. The pattern is <strong>measure first, then cache aggressively</strong>. Eleventy's built-in benchmarks tell you exactly where to look — and when you think you've found everything, run them again. RTFM! :D</p>
+
+  </div>
+  <footer class="post-footer">
+    
+      <div class="post-tags">
+        
+        
+          <a class="p-category tag" href="/tags/#eleventy">#eleventy</a>
+        
+          <a class="p-category tag" href="/tags/#performance">#performance</a>
+        
+          <a class="p-category tag" href="/tags/#developer-experience">#developer-experience</a>
+        
+          <a class="p-category tag" href="/tags/#tutorial">#tutorial</a>
+        
+      </div>
+    
+  </footer>
+</article>
+
+
+  
+
+
+  <section class="webmentions">
+    <h2>Webmentions</h2>
+    <p class="webmentions-empty">No webmentions yet. <a href="https://indieweb.org/Webmention" target="_blank" rel="noopener">Learn about webmentions</a></p>
+  </section>
+
+
+          </div>
+        </div>
+      </div>
+    
+  
+  
+
+<div style="display:none;"><svg class="icon-svg" viewBox="0 0 448 512"><use href="#fas-fa-rss" xlink:href="#fas-fa-rss"></use></svg><svg class="icon-svg" viewBox="0 0 512 512"><use href="#fab-fa-github" xlink:href="#fab-fa-github"></use></svg><svg class="icon-svg" viewBox="0 0 640 512"><use href="#fas-fa-scale-balanced" xlink:href="#fas-fa-scale-balanced"></use></svg></div>
+<footer class="site-footer" role="contentinfo">
+  <div class="site-footer-grid container">
+    <section class="site-footer-col" aria-label="About this site">
+      <h2 class="site-footer-heading">About</h2>
+      
+      <div class="h-card h-card--compact">
+  <img class="u-photo" src="/assets/images/author.jpg" alt="Moxie" width="48" height="48">
+    <div>
+      <p class="p-name">
+        <a class="u-url" href="https://example.com" rel="me">Moxie</a>
+      </p>
+      
+    </div>
+  </div>
+      <hr>
+      <p class="meta">how do you blog with boxing gloves on</p>
+      <p class="meta">
+        Built with
+        <a href="https://11ty.dev">Eleventy</a>,
+                            a
+        <a href="https://berryhouse.ca">Berry House</a>
+        project.
+      </p>
+    </section>
+    <nav class="site-footer-col" aria-label="Page links">
+      <h2 class="site-footer-heading">Pages</h2>
+      <ul class="site-footer-list">
+        
+          <li>
+            <a href="/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-house" xlink:href="#fas-fa-house"></use></svg>
+              
+              Home
+            </a>
+          </li>
+        
+          <li>
+            <a href="/posts/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-file-lines" xlink:href="#fas-fa-file-lines"></use></svg>
+              
+              Posts
+            </a>
+          </li>
+        
+          <li>
+            <a href="/about/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-user" xlink:href="#fas-fa-user"></use></svg>
+              
+              About
+            </a>
+          </li>
+        
+          <li>
+            <a href="/contact/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-envelope" xlink:href="#fas-fa-envelope"></use></svg>
+              
+              Contact
+            </a>
+          </li>
+        
+          <li>
+            <a href="/guestbook/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-book-open" xlink:href="#fas-fa-book-open"></use></svg>
+              
+              Guestbook
+            </a>
+          </li>
+        
+          <li>
+            <a href="/search/">
+              
+                <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-magnifying-glass" xlink:href="#fas-fa-magnifying-glass"></use></svg>
+              
+              Search
+            </a>
+          </li>
+        
+        <li>
+          <a href="/feed.xml">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-rss" xlink:href="#fas-fa-rss"></use></svg>
+            RSS</a>
+        </li>
+      </ul>
+    </nav>
+    <section class="site-footer-col" aria-label="Support and legal">
+      <h2 class="site-footer-heading">Support &amp; Legal</h2>
+      <ul class="site-footer-list">
+        <li>
+          <a href="https://github.com/brennanbrown/11ty-Indie-Web-Blog-Starter">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fab-fa-github" xlink:href="#fab-fa-github"></use></svg>
+            Source</a>
+        </li>
+        <li>
+          <a href="https://www.gnu.org/licenses/agpl-3.0.html">
+            <svg class="icon-svg" aria-hidden="true"><use href="#fas-fa-scale-balanced" xlink:href="#fas-fa-scale-balanced"></use></svg>
+            AGPL-3.0-or-later</a>
+        </li>
+        
+      </ul>
+    </section>
+  </div>
+  <div class="site-footer-copyright container">
+    <p class="meta">
+     <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/javascript" src="https://counter.websiteout.com/js/7/0/10/0"></script>
+
+</p><p style="font-size: 10px;">© 2026 Moxie S. G. gotmox.fyi is powered by my pals over at <a href="https://moxie.sprout.spot/"> Sprout</a>, the only social media website.</p>
+    <p></p>
+  </div>
+</footer>
+  <svg style="display: none;"><symbol data-prefix="fas" data-icon="rss" class="svg-inline--fa fa-rss" role="img" viewBox="0 0 448 512" aria-hidden="true" id="fas-fa-rss"><path fill="currentColor" d="M0 64c0-17.7 14.3-32 32-32 229.8 0 416 186.2 416 416 0 17.7-14.3 32-32 32s-32-14.3-32-32C384 253.6 226.4 96 32 96 14.3 96 0 81.7 0 64zM0 416a64 64 0 1 1 128 0 64 64 0 1 1 -128 0zM32 160c159.1 0 288 128.9 288 288 0 17.7-14.3 32-32 32s-32-14.3-32-32c0-123.7-100.3-224-224-224-17.7 0-32-14.3-32-32s14.3-32 32-32z"></path></symbol></svg>
+<svg style="display: none;"><symbol data-prefix="fab" data-icon="github" class="svg-inline--fa fa-github" role="img" viewBox="0 0 512 512" aria-hidden="true" id="fab-fa-github"><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5l0 52C323 491.5 335.5 500 350.5 494 441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5l0-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21z"></path></symbol></svg>
+<svg style="display: none;"><symbol data-prefix="fas" data-icon="scale-balanced" class="svg-inline--fa fa-scale-balanced" role="img" viewBox="0 0 640 512" aria-hidden="true" id="fas-fa-scale-balanced"><path fill="currentColor" d="M384 32l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L398.4 96c-5.2 25.8-22.9 47.1-46.4 57.3l0 294.7 160 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-384 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l160 0 0-294.7c-23.5-10.3-41.2-31.6-46.4-57.3L128 96c-17.7 0-32-14.3-32-32s14.3-32 32-32l128 0c14.6-19.4 37.8-32 64-32s49.4 12.6 64 32zm55.6 288L584.4 320 512 195.8 439.6 320zM512 416c-62.9 0-115.2-34-126-78.9-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9zM126.8 195.8L54.4 320 199.3 320 126.8 195.8zM.9 337.1c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1-10.8 44.8-63.1 78.9-126 78.9S11.7 382 .9 337.1z"></path></symbol></svg>
+</body>
+</html>
